@@ -1345,6 +1345,133 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
     }
+    .point-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .point-fmt-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+    .point-fmt-btn:hover {
+      background: #f1f5f9;
+    }
+    .point-fmt-btn.is-red { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .point-fmt-btn.is-blue { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+    .point-fmt-btn.is-hl { color: #854d0e; border-color: #fde047; background: #fef9c3; }
+    .point-done-btn {
+      margin-left: auto;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .point-done-btn:hover {
+      opacity: 0.92;
+    }
+    .point-view-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 4px;
+    }
+    .point-edit-btn {
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid #fcd34d;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .point-edit-btn:hover {
+      background: #fef3c7;
+    }
+    .point-note-view {
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.72;
+      word-break: break-word;
+    }
+    .point-note-view .rn-h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      border-bottom: 1.5px solid #fcd34d;
+      padding-bottom: 3px;
+      margin: 10px 0 6px;
+    }
+    .point-note-view .rn-h2 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #78350f;
+      border-left: 3px solid #f59e0b;
+      padding-left: 8px;
+      margin: 10px 0 5px;
+    }
+    .point-note-view .rn-h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #92400e;
+      margin: 8px 0 4px;
+    }
+    .point-note-view > :first-child {
+      margin-top: 0;
+    }
+    .point-note-view .rn-p {
+      margin: 3px 0;
+    }
+    .point-note-view .rn-li {
+      position: relative;
+      padding-left: 14px;
+      margin: 3px 0;
+    }
+    .point-note-view .rn-li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: #d97706;
+      font-weight: 800;
+    }
+    .point-note-view .rn-hr {
+      border: none;
+      border-top: 1px dashed #fcd34d;
+      margin: 8px 0;
+    }
+    .point-note-view strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+    .point-note-view .note-red {
+      color: #dc2626;
+      font-weight: 800;
+    }
+    .point-note-view .note-blue {
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+    .point-note-view .note-hl {
+      background: #fef08a;
+      color: var(--text);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
     .sr-start-btn {
       width: 100%;
       max-width: 400px;
@@ -4405,6 +4532,7 @@ const appState = {
   curveViewMode: "sawtooth",
   quizStats: {},
   openPoints: {},
+  editingPoints: {},
   userNotes: {},
   lastActiveDate: null
 };
@@ -5024,6 +5152,82 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function formatInlineRichNote(escapedStr) {
+  return escapedStr
+    .replace(/==(.+?)==/g, '<mark class="note-hl">$1</mark>')
+    .replace(/!!(.+?)!!/g, '<span class="note-red">$1</span>')
+    .replace(/@@(.+?)@@/g, '<span class="note-blue">$1</span>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+function renderRichNoteHtml(rawText) {
+  const lines = String(rawText || "").replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) {
+      out.push('<div style="height:6px;"></div>');
+      continue;
+    }
+    if (/^-{3,}$/.test(trimmed)) {
+      out.push('<hr class="rn-hr" />');
+      continue;
+    }
+    const h3 = trimmed.match(/^###\s+(.+)$/);
+    if (h3) {
+      out.push(`<div class="rn-h3">${formatInlineRichNote(escapeHtml(h3[1]))}</div>`);
+      continue;
+    }
+    const h2 = trimmed.match(/^##\s+(.+)$/);
+    if (h2) {
+      out.push(`<div class="rn-h2">${formatInlineRichNote(escapeHtml(h2[1]))}</div>`);
+      continue;
+    }
+    const h1 = trimmed.match(/^#\s+(.+)$/);
+    if (h1) {
+      out.push(`<div class="rn-h1">${formatInlineRichNote(escapeHtml(h1[1]))}</div>`);
+      continue;
+    }
+    if (/^【.+】$/.test(trimmed)) {
+      out.push(`<div class="rn-h2">${formatInlineRichNote(escapeHtml(trimmed))}</div>`);
+      continue;
+    }
+    const li = trimmed.match(/^(?:[-*・•]|\d+\.)\s*(.+)$/);
+    if (li && (/^(?:[-*・•])\s*/.test(trimmed))) {
+      out.push(`<div class="rn-li">${formatInlineRichNote(escapeHtml(li[1]))}</div>`);
+      continue;
+    }
+    out.push(`<div class="rn-p">${formatInlineRichNote(escapeHtml(line))}</div>`);
+  }
+  return out.join("");
+}
+
+function renderUserPointInnerHtml(itemId) {
+  const txt = (appState.userNotes && appState.userNotes[itemId]) ? String(appState.userNotes[itemId]) : "";
+  const hasNote = txt.trim().length > 0;
+  const isEditing = Boolean(appState.editingPoints && appState.editingPoints[itemId]) || !hasNote;
+  if (isEditing) {
+    return `
+      <div class="point-toolbar">
+        <button type="button" class="point-fmt-btn" data-note-fmt="h2" data-note-id="${itemId}" title="見出し">見出し</button>
+        <button type="button" class="point-fmt-btn" data-note-fmt="bold" data-note-id="${itemId}" title="太字"><strong>B</strong></button>
+        <button type="button" class="point-fmt-btn is-red" data-note-fmt="red" data-note-id="${itemId}" title="赤文字">赤</button>
+        <button type="button" class="point-fmt-btn is-blue" data-note-fmt="blue" data-note-id="${itemId}" title="青文字">青</button>
+        <button type="button" class="point-fmt-btn is-hl" data-note-fmt="hl" data-note-id="${itemId}" title="黄色マーカー">マーカー</button>
+        <button type="button" class="point-done-btn" data-note-done="${itemId}">完了</button>
+      </div>
+      <textarea class="point-note-editor" data-note-input="${itemId}" placeholder="# 見出し / **太字** / !!赤!! / @@青@@ / ==マーカー== が使えます（自動保存）">${escapeHtml(txt)}</textarea>
+    `;
+  }
+  return `
+    <div class="point-view-bar">
+      <button type="button" class="point-edit-btn" data-note-edit="${itemId}">編集</button>
+    </div>
+    <div class="point-note-view">${renderRichNoteHtml(txt)}</div>
+  `;
+}
+
 function renderUserPointBoxHtml(itemId) {
   const txt = (appState.userNotes && appState.userNotes[itemId]) ? String(appState.userNotes[itemId]) : "";
   const hasNote = txt.trim().length > 0;
@@ -5031,10 +5235,10 @@ function renderUserPointBoxHtml(itemId) {
   const arrow = isOpen ? "▾" : "▸";
   const label = hasNote ? `${arrow} メモあり` : `${arrow} ポイント（未記入）`;
   const btnCls = hasNote ? "point-toggle-btn has-note" : "point-toggle-btn is-empty";
-  return `<div class="point-wrap">
+  return `<div class="point-wrap" data-point-wrap="${itemId}">
     <button type="button" class="${btnCls}" data-toggle-point="${itemId}" aria-expanded="${isOpen}"><span>${label}</span></button>
     <div class="point-note ${isOpen ? "is-open" : ""}">
-      <textarea class="point-note-editor" data-note-input="${itemId}" placeholder="調べたことや覚え方のメモを記入（自動保存）">${escapeHtml(txt)}</textarea>
+      ${isOpen ? renderUserPointInnerHtml(itemId) : ""}
     </div>
   </div>`;
 }
@@ -6092,7 +6296,16 @@ function renderDueReviewView() {
 /* =========================================================
  * アプリ全体描画
  * ========================================================= */
+let lastRenderViewKey = "";
 function renderApp() {
+  const curViewKey = appState.activeSubject === "dueReview"
+    ? `dueReview|${appState.dueSessionActive ? "run" : "top"}|${appState.dueSessionActive && appState.dueQueue[appState.dueIndex] ? appState.dueQueue[appState.dueIndex] : ""}`
+    : `${appState.activeSubject}|${appState.activeMode}`;
+  if (lastRenderViewKey && lastRenderViewKey !== curViewKey) {
+    appState.openPoints = {};
+    appState.editingPoints = {};
+  }
+  lastRenderViewKey = curViewKey;
   updateHeaderAndTabs();
   const area = document.getElementById("appContentArea");
   if (appState.activeSubject === "overview") {
@@ -6524,33 +6737,107 @@ function setupEventListeners() {
       return;
     }
 
-    // 9. ポイント開閉
+    // 9. ポイント開閉・編集・書式挿入・完了
+    const refreshPointWrap = (wrap, itemId, shouldFocus) => {
+      if (!wrap) return;
+      const isOpen = Boolean(appState.openPoints[itemId]);
+      const hasNote = Boolean(appState.userNotes && appState.userNotes[itemId] && String(appState.userNotes[itemId]).trim().length > 0);
+      const btn = wrap.querySelector("[data-toggle-point]");
+      const noteEl = wrap.querySelector(".point-note");
+      if (btn) {
+        btn.setAttribute("aria-expanded", String(isOpen));
+        btn.className = hasNote ? "point-toggle-btn has-note" : "point-toggle-btn is-empty";
+        btn.innerHTML = `<span>${isOpen ? "▾" : "▸"} ${hasNote ? "メモあり" : "ポイント（未記入）"}</span>`;
+      }
+      if (noteEl) {
+        noteEl.classList.toggle("is-open", isOpen);
+        noteEl.innerHTML = isOpen ? renderUserPointInnerHtml(itemId) : "";
+      }
+      if (isOpen) {
+        const ta = wrap.querySelector(".point-note-editor");
+        if (ta) {
+          autoResizePointTextarea(ta);
+          requestAnimationFrame(() => autoResizePointTextarea(ta));
+          if (shouldFocus) {
+            setTimeout(() => {
+              autoResizePointTextarea(ta);
+              ta.focus();
+            }, 30);
+          }
+        }
+      }
+    };
+
     const pointBtn = e.target.closest("[data-toggle-point]");
     if (pointBtn) {
       const itemId = pointBtn.getAttribute("data-toggle-point");
       if (!itemId) return;
       const nextOpen = !Boolean(appState.openPoints[itemId]);
       appState.openPoints[itemId] = nextOpen;
+      const hasNote = Boolean(appState.userNotes && appState.userNotes[itemId] && String(appState.userNotes[itemId]).trim().length > 0);
+      if (!appState.editingPoints) appState.editingPoints = {};
+      appState.editingPoints[itemId] = nextOpen && !hasNote;
       const wrap = pointBtn.closest(".point-wrap");
-      if (wrap) {
-        const noteEl = wrap.querySelector(".point-note");
-        if (noteEl) noteEl.classList.toggle("is-open", nextOpen);
-        const hasNote = Boolean(appState.userNotes && appState.userNotes[itemId] && String(appState.userNotes[itemId]).trim().length > 0);
-        pointBtn.setAttribute("aria-expanded", String(nextOpen));
-        pointBtn.className = hasNote ? "point-toggle-btn has-note" : "point-toggle-btn is-empty";
-        pointBtn.innerHTML = `<span>${nextOpen ? "▾" : "▸"} ${hasNote ? "メモあり" : "ポイント（未記入）"}</span>`;
-        if (nextOpen) {
-          const ta = wrap.querySelector(".point-note-editor");
-          if (ta) {
-            autoResizePointTextarea(ta);
-            requestAnimationFrame(() => autoResizePointTextarea(ta));
-            setTimeout(() => {
-              autoResizePointTextarea(ta);
-              ta.focus();
-            }, 40);
-          }
-        }
+      if (!nextOpen && document.activeElement && wrap && wrap.contains(document.activeElement)) {
+        document.activeElement.blur();
       }
+      refreshPointWrap(wrap, itemId, nextOpen && !hasNote);
+      return;
+    }
+
+    const editNoteBtn = e.target.closest("[data-note-edit]");
+    if (editNoteBtn) {
+      const itemId = editNoteBtn.getAttribute("data-note-edit");
+      if (!itemId) return;
+      if (!appState.editingPoints) appState.editingPoints = {};
+      appState.editingPoints[itemId] = true;
+      refreshPointWrap(editNoteBtn.closest(".point-wrap"), itemId, true);
+      return;
+    }
+
+    const doneNoteBtn = e.target.closest("[data-note-done]");
+    if (doneNoteBtn) {
+      const itemId = doneNoteBtn.getAttribute("data-note-done");
+      if (!itemId) return;
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      if (appState.editingPoints) delete appState.editingPoints[itemId];
+      const hasNote = Boolean(appState.userNotes && appState.userNotes[itemId] && String(appState.userNotes[itemId]).trim().length > 0);
+      if (!hasNote) appState.openPoints[itemId] = false;
+      saveStateToDB();
+      refreshPointWrap(doneNoteBtn.closest(".point-wrap"), itemId, false);
+      return;
+    }
+
+    const fmtBtn = e.target.closest("[data-note-fmt]");
+    if (fmtBtn) {
+      const fmt = fmtBtn.getAttribute("data-note-fmt");
+      const itemId = fmtBtn.getAttribute("data-note-id");
+      const wrap = fmtBtn.closest(".point-wrap");
+      const ta = wrap ? wrap.querySelector(".point-note-editor") : null;
+      if (!ta || !itemId) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const sel = ta.value.slice(start, end);
+      let before = ta.value.slice(0, start);
+      let after = ta.value.slice(end);
+      let inserted = "";
+      let nextPos = start;
+      if (fmt === "h2") {
+        const prefix = (before.length > 0 && !before.endsWith("\n")) ? "\n## " : "## ";
+        inserted = prefix + (sel || "見出し");
+        nextPos = before.length + inserted.length;
+      } else {
+        const map = { bold: ["**", "**"], red: ["!!", "!!"], blue: ["@@", "@@"], hl: ["==", "=="] };
+        const [L, R] = map[fmt] || ["", ""];
+        inserted = L + sel + R;
+        nextPos = sel ? (before.length + inserted.length) : (before.length + L.length);
+      }
+      ta.value = before + inserted + after;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
 
@@ -6858,6 +7145,45 @@ function setupEventListeners() {
     noteSaveTimer = setTimeout(() => saveStateToDB(), 300);
   });
   window.addEventListener("resize", () => requestAnimationFrame(resizeAllOpenPointTextareas));
+
+  // メモ欄の外側をタップしたらキーボードを閉じて閲覧モードへ確定
+  document.addEventListener("pointerdown", (e) => {
+    const activeEd = document.activeElement;
+    const isNoteEdFocused = activeEd && activeEd.classList && activeEd.classList.contains("point-note-editor");
+    const editingIds = Object.keys(appState.editingPoints || {}).filter((k) => appState.editingPoints[k]);
+    if (!isNoteEdFocused && editingIds.length === 0) return;
+    const targetWrap = e.target.closest ? e.target.closest(".point-wrap") : null;
+    const targetId = targetWrap ? targetWrap.getAttribute("data-point-wrap") : null;
+    if (isNoteEdFocused) {
+      const focusedId = activeEd.getAttribute("data-note-input");
+      if (targetId && targetId === focusedId) return;
+      activeEd.blur();
+    }
+    let changed = false;
+    editingIds.forEach((id) => {
+      if (targetId && targetId === id) return;
+      delete appState.editingPoints[id];
+      const hasNote = Boolean(appState.userNotes && appState.userNotes[id] && String(appState.userNotes[id]).trim().length > 0);
+      if (!hasNote) appState.openPoints[id] = false;
+      const wEl = document.querySelector(`.point-wrap[data-point-wrap="${id}"]`);
+      if (wEl) {
+        const isOpen = Boolean(appState.openPoints[id]);
+        const btn = wEl.querySelector("[data-toggle-point]");
+        const noteEl = wEl.querySelector(".point-note");
+        if (btn) {
+          btn.setAttribute("aria-expanded", String(isOpen));
+          btn.className = hasNote ? "point-toggle-btn has-note" : "point-toggle-btn is-empty";
+          btn.innerHTML = `<span>${isOpen ? "▾" : "▸"} ${hasNote ? "メモあり" : "ポイント（未記入）"}</span>`;
+        }
+        if (noteEl) {
+          noteEl.classList.toggle("is-open", isOpen);
+          noteEl.innerHTML = isOpen ? renderUserPointInnerHtml(id) : "";
+        }
+      }
+      changed = true;
+    });
+    if (changed) saveStateToDB();
+  });
 
   // ★データ管理モーダル（元の正常なID・クラスで100%動作保証）★
   const modal = document.getElementById("dataModal");
