@@ -4668,6 +4668,8 @@ function renderCardMiniCurveHtml(cardId) {
   const totalStudyDays = Math.max(0, diffDaysBetween(todayStr, firstDate));
 
   // 各復習イベントを累積日オフセットに変換し、過去のノコギリ波＋現在地＋今後の予測曲線を1本の連続軸で描く
+  // 予定より記憶率が下回った場合（次イベントの始点が直前予測終点より低い場合）は、垂直降下させず前回テスト時からの傾き(S)を事後補正する
+  const calcRawPowerR = (dt, sVal) => Math.pow(1 + POWER_ALPHA * (Math.max(0, dt) / Math.max(0.01, sVal)), -POWER_DECAY);
   const segments = [];
   let cursorDay = 0;
 
@@ -4681,7 +4683,7 @@ function renderCardMiniCurveHtml(cardId) {
       } else {
         spanDays = Math.max(0, diffDaysBetween(todayStr, hItem.date));
       }
-      const segS = (hItem.grade === 1 || !hItem.interval) ? 0.5 : Math.max(1.0, Number(hItem.interval));
+      let segS = (hItem.grade === 1 || !hItem.interval) ? 0.5 : Math.max(1.0, Number(hItem.interval));
       const startPeak = (hItem.grade === 1)
         ? (0.35 + (typeof hItem.blankAccuracy === "number" ? hItem.blankAccuracy : 0.4) * 0.33)
         : 1.0;
@@ -4691,9 +4693,27 @@ function renderCardMiniCurveHtml(cardId) {
         endDay: cursorDay + spanDays,
         s: segS,
         startPeak: startPeak,
-        grade: hItem.grade
+        grade: hItem.grade,
+        adjusted: false
       });
       cursorDay += spanDays;
+    }
+
+    // 事後補正パス：次セグメントの開始保持率が直前セグメントの予測終点を下回る場合、直前区間の安定性Sを逆算して滑らかにつなぐ
+    for (let i = 0; i < segments.length - 1; i++) {
+      const seg = segments[i];
+      const nextSeg = segments[i + 1];
+      const span = seg.endDay - seg.startDay;
+      if (span <= 0) continue;
+      const predEnd = seg.startPeak * calcPowerLawRetention(span, seg.s);
+      if (nextSeg.startPeak < predEnd - 0.001 && nextSeg.startPeak > 0.01 && seg.startPeak > nextSeg.startPeak) {
+        const ratio = seg.startPeak / nextSeg.startPeak;
+        const denom = Math.pow(ratio, 1 / POWER_DECAY) - 1;
+        if (denom > 0) {
+          seg.s = Math.max(0.01, (POWER_ALPHA * span) / denom);
+          seg.adjusted = true;
+        }
+      }
     }
   }
 
@@ -4724,7 +4744,7 @@ function renderCardMiniCurveHtml(cardId) {
         const steps = 16;
         for (let k = 1; k <= steps; k++) {
           const dt = (k / steps) * span;
-          const rVal = seg.startPeak * calcPowerLawRetention(dt, seg.s);
+          const rVal = seg.startPeak * (seg.adjusted ? calcRawPowerR(dt, seg.s) : calcPowerLawRetention(dt, seg.s));
           const px = x0 + ((seg.startDay + dt) / totalHorizon) * w;
           const py = yBot - rVal * h;
           pastPts.push("L " + px.toFixed(1) + " " + py.toFixed(1));
