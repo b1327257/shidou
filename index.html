@@ -1798,6 +1798,15 @@
       border: none; background: #f1f5f9; color: #475569; border-radius: 8px;
       padding: 4px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
+    .fc-context-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 0.86rem; line-height: 1.55;
+      color: #334155; word-break: break-word;
+    }
+    .fc-context-blank {
+      display: inline-block; padding: 1px 8px; margin: 0 2px; border-radius: 5px;
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.82rem;
+    }
     .fc-options-list {
       display: flex; flex-direction: column; gap: 8px; margin-top: 8px;
     }
@@ -1842,6 +1851,14 @@
       padding: 7px 16px; font-size: 0.84rem; font-weight: 700; cursor: pointer; display: none;
     }
     .fc-next-btn.is-show { display: inline-block; }
+
+  
+    .master-status-badge.is-mastered-4c {
+      background: #ecfeff; color: #0e7490; border-color: #a5f3fc;
+    }
+    .study-card.mastered-4c {
+      border-left: 4px solid #06b6d4;
+    }
 
   </style>
 </head>
@@ -1900,7 +1917,6 @@
         <button type="button" id="btnHideAllVisible" class="ctrl-btn">すべて隠す</button>
         <button type="button" id="btnShowAllVisible" class="ctrl-btn">すべて表示</button>
         <button type="button" id="btnToggleUnmastered" class="ctrl-btn">未習得・進行中のみ</button>
-        <button type="button" id="btnToggleAdaptiveFocus" class="ctrl-btn" title="テスト時、十分定着した穴埋めを自動開示して苦手箇所に集中します">自動穴埋め調整: ON</button>
         <button type="button" id="btnToggleProgressiveCloze" class="ctrl-btn" title="空欄が多いカードは初回8個ずつ段階的に黒塗り範囲を広げます">段階クローズ: ON</button>
         <button type="button" id="btnTogglePracticalPass" class="ctrl-btn" title="4択試験向けに正答率85%以上で合格進行（抜けだけ次回ピンポイント復習）を推奨します">実践基準(85%): ON</button>
         <button type="button" id="btnToggleExamCore" class="ctrl-btn" title="過去5年分(R3〜R7)の過去問コア語だけ黒塗りにして暗記負荷を削減します">過去問コアのみ: ON</button>
@@ -1919,6 +1935,7 @@
         <span id="fcModalTitle" class="fc-modal-title">空欄を選択（4択タップ）</span>
         <button type="button" id="fcModalCloseBtn" class="fc-modal-close">閉じる</button>
       </div>
+      <div id="fcContextBox" class="fc-context-box" style="display:none;"></div>
       <div id="fcOptionsList" class="fc-options-list"></div>
       <div id="fcFeedback" class="fc-feedback"></div>
       <div class="fc-modal-foot">
@@ -5114,7 +5131,7 @@ const appState = {
   activeMode: "steps",
   activeStepId: "all",
   showOnlyUnmastered: false,
-  adaptiveFocusEnabled: true,
+  adaptiveFocusEnabled: false,
   progressiveClozeEnabled: true,
   practicalPassEnabled: true,
   examPriorityFilter: "all",
@@ -5318,38 +5335,243 @@ const BLANK_INFO_MAP_READY = (function buildBlankInfoPool() {
   return true;
 })();
 
+const EXTRA_CARD_DISTRACTORS = {
+  mus_s5_2: [
+    "赤とんぼ", "荒城の月", "浜辺の歌", "早春賦", "夏の思い出",
+    "たなばたさま", "七つの子", "しゃぼん玉", "どんぐりころころ",
+    "チューリップ", "ぞうさん", "大きな栗の木の下で", "花", "箱根八里",
+    "村祭", "蛍の光", "仰げば尊し", "みかんの花咲く丘"
+  ]
+};
+
+const SEMANTIC_DISTRACTOR_GROUPS = [
+  // 認識・到達動詞（低→中→高）
+  ["気付く", "分かる", "理解する", "感じ取る", "捉える", "見いだす", "確かめる", "把握する"],
+  ["気付き", "分かり", "理解し", "感じ取り", "捉え", "見いだし", "確かめ"],
+  ["身に付ける", "活用する", "適切に扱う", "慣れる", "工夫する", "表現する", "実現する", "発揮する"],
+  // 副詞・態度修飾（低→中→高）
+  ["楽しく", "豊かに", "創造的に", "進んで", "主体的に", "意欲的に", "協働的に", "自立的に", "多面的に", "批判的に", "継続的に", "弾力的に"],
+  ["統合的・発展的", "主体的・対話的", "多面的・批判的", "自立的，協働的", "簡潔・明瞭・的確"],
+  ["感じながら", "意識しながら", "工夫しながら", "想像しながら", "見通しながら", "確かめながら", "関連付けながら", "協働しながら"],
+  // 価値・情感名詞（低→中→高）
+  ["楽しさ", "面白さ", "よさや面白さ", "面白さや楽しさ", "よさや美しさ", "よさや楽しさ", "よさなど", "喜び", "親しみ", "愛着", "自信", "感性"],
+  ["思い", "思いや意図", "思いや願い", "イメージや感情", "感覚や気持ち", "表したいこと", "伝え合いたいこと"],
+  // 領域・柱・学年・校種
+  ["Ａ表現", "Ｂ鑑賞", "〔共通事項〕", "A 表現", "B 鑑賞", "A 数と計算", "B 図形", "C 測定", "C 変化と関係", "D データの活用"],
+  ["知識", "技能", "知識及び技能", "思考力，判断力，表現力等", "学びに向かう力，人間性等", "資質・能力"],
+  ["第1学年", "第2学年", "第3学年", "第4学年", "第5学年", "第6学年"],
+  ["第1・2学年", "第3・4学年", "第5・6学年", "低学年", "中学年", "高学年"],
+  ["小学校", "中学校", "高等学校", "幼稚園・保育所"],
+  // 音楽：要素・仕組み・演奏形態・教材・拍子・和音
+  ["音色", "リズム", "速度", "旋律", "強弱", "音の重なり", "和音の響き", "音階", "調", "拍", "フレーズ"],
+  ["反復", "問いと答え", "変化", "音楽の縦と横の関係", "呼びかけとこたえ"],
+  ["斉唱", "輪唱", "簡単な合唱", "合唱", "独唱", "重唱", "独奏", "重奏", "合奏"],
+  ["階名", "模唱", "暗唱", "視唱", "範唱", "範奏", "移動ド唱法", "固定ド唱法"],
+  ["わらべうた", "民謡", "唱歌", "日本古謡", "行進曲", "踊りの音楽", "劇の音楽"],
+  ["4分の2拍子・4分の3拍子・4分の4拍子", "4分の2拍子・4分の3拍子・8分の6拍子", "4分の2拍子・4分の4拍子・8分の3拍子", "4分の3拍子・4分の4拍子・2分の2拍子"],
+  ["Ⅰ，Ⅳ，Ⅴ及びⅤ7", "Ⅰ，Ⅱ，Ⅴ及びⅤ7", "Ⅰ，Ⅲ，Ⅴ及びⅤ7", "Ⅰ，Ⅳ，Ⅵ及びⅤ7"],
+  // 図工：材料・空間・造形語
+  ["自然物", "人工", "材料", "用具", "場所", "空間", "構成", "主題", "用途", "機能", "用と美", "形や色"],
+  ["小刀", "のこぎり", "金づち", "糸のこぎり", "水彩絵の具", "針金", "版画", "彫刻刀"],
+  // 算数：推論・図形・グラフ・統計・比較・計算
+  ["帰納", "類推", "演繹", "統合", "発展", "抽象化"],
+  ["二等辺三角形", "正三角形", "平行四辺形", "ひし形", "台形", "正方形", "長方形", "対称な図形", "正多角形"],
+  ["角柱", "円柱", "立方体", "直方体", "角錐", "球"],
+  ["棒グラフ", "折れ線グラフ", "帯グラフ", "円グラフ", "柱状グラフ", "ドットプロット", "絵グラフ"],
+  ["平均値", "中央値", "最頻値", "範囲", "割合", "百分率", "比", "速さ", "人口密度"],
+  ["直接比較", "間接比較", "任意単位", "普遍単位"],
+  ["加数分解", "被加数分解", "減加法", "減々法", "等分除", "包含除"],
+  ["1万", "1億", "1兆", "10万", "100万", "1000万"],
+  ["交換法則", "結合法則", "分配法則", "商は変わらない", "逆数"],
+  // 外国語：領域・音声・語彙・文
+  ["聞くこと", "読むこと", "話すこと［やり取り］", "話すこと［発表］", "書くこと"],
+  ["下降調⤵", "上昇調⤴", "強勢", "イントネーション", "アクセント", "リズム"],
+  ["単文", "重文", "複文", "疑問文", "命令文", "感嘆文", "選択疑問文", "wh-疑問文", "yes-no疑問文"],
+  ["600語", "700語", "500語", "800語", "1000語", "1200語"],
+  ["活字体の大文字，小文字", "筆記体の大文字，小文字", "活字体の大文字のみ", "ブロック体の小文字のみ"],
+  // 生活科：思考動詞・自立・単元・災害・時数・植物
+  ["見付ける", "比べる", "たとえる", "試す", "見通す", "工夫する"],
+  ["学習上の自立", "生活上の自立", "精神的な自立", "社会的な自立"],
+  ["経験に基づく単元", "教材に基づく単元", "教科に基づく単元", "課題に基づく単元"],
+  ["自然災害", "交通災害", "人的災害", "生活災害"],
+  ["102", "105", "70", "90", "110", "120"],
+  ["ホトケノザ", "オオイヌノフグリ", "ハコベ", "ナズナ", "スイセン", "クロッカス", "チューリップ", "パンジー", "コブシ", "サクラ", "ウメ", "モクレン", "サルビア", "キンモクセイ", "サザンカ"],
+  // 家庭科：栄養・調理・住まい
+  ["たんぱく質", "脂質", "炭水化物", "無機質", "ビタミン"],
+  ["ゆでる", "いためる", "焼く", "蒸す", "煮る", "揚げる"],
+  ["通風", "換気", "採光", "保温", "整理・整頓", "清掃"]
+];
+
+function classifyBlankMorph(str, cardId) {
+  if (cardId === "mus_s5_2") return "SONG_TITLE";
+  if (/[0-9０-９ⅠⅡⅢⅣⅤⅥ]/.test(str)) return "NUM_SYM";
+  if (/[a-zA-Z]/.test(str)) return "LATIN";
+  if (/(する|できる|なる|行う|図る|扱う|用いる|気付く|分かる|感じる|捉える|表す|生かす|深める|広げる|高める|進める|育てる|養う|身に付ける|働く|見いだす|慣れる|試みる|調べる|比べる|見付ける|見通す)$/.test(str)) return "VERB_BASE";
+  if (/(たり|ながら|つつ)$/.test(str)) return "VERB_CONT";
+  if (/(的に|として|について|に応じて|に合わせて|を基に|を通して|く|に|んで|って|いて|して)$/.test(str) && str.length <= 10) return "MODIFIER";
+  if (str.length <= 6) return "NOUN_SHORT";
+  return "NOUN_LONG";
+}
+
+function getVisibleAnswersOnCard(cardId, targetBlankId) {
+  const visible = new Set();
+  const bids = CARD_BLANKS_MAP[cardId] || [];
+  for (let i = 0; i < bids.length; i++) {
+    const bid = bids[i];
+    if (bid === targetBlankId) continue;
+    if (appState.testCardBlanks && appState.testCardBlanks[bid]) {
+      const info = BLANK_INFO_MAP[bid];
+      if (info && info.answer) visible.add(info.answer);
+    }
+  }
+  return visible;
+}
+
+function getCardVisiblePlainText(cardId) {
+  const info = Object.values(SUBJECT_DATA);
+  for (let i = 0; i < info.length; i++) {
+    const steps = info[i].steps || [];
+    for (let j = 0; j < steps.length; j++) {
+      const items = steps[j].items || [];
+      for (let k = 0; k < items.length; k++) {
+        if (items[k].id === cardId) {
+          return (items[k].clauses || []).join("\n").replace(/\{\{([a-zA-Z0-9_]+)\|([^}]+)\}\}/g, (_, bid, ans) => {
+            return (appState.testCardBlanks && appState.testCardBlanks[bid]) ? ans : " ";
+          });
+        }
+      }
+    }
+  }
+  return "";
+}
+
+function getBlankContextHtml(cardId, blankId) {
+  const subjs = Object.values(SUBJECT_DATA);
+  for (let i = 0; i < subjs.length; i++) {
+    const steps = subjs[i].steps || [];
+    for (let j = 0; j < steps.length; j++) {
+      const items = steps[j].items || [];
+      for (let k = 0; k < items.length; k++) {
+        if (items[k].id !== cardId) continue;
+        const clauses = items[k].clauses || [];
+        for (let c = 0; c < clauses.length; c++) {
+          const lines = clauses[c].split("\n");
+          for (let l = 0; l < lines.length; l++) {
+            if (lines[l].includes("{{" + blankId + "|")) {
+              const tokenRe = /\{\{([a-zA-Z0-9_]+)\|([^}]+)\}\}/g;
+              const rendered = escapeHtml(lines[l]).replace(tokenRe, (_, bid, ans) => {
+                if (bid === blankId) return `<span class="fc-context-blank">？</span>`;
+                if (appState.testCardBlanks && appState.testCardBlanks[bid]) return ans;
+                return "［…］";
+              });
+              return rendered;
+            }
+          }
+        }
+      }
+    }
+  }
+  return "";
+}
+
 function generateFourChoicesForBlank(blankId, cardId) {
   const target = BLANK_INFO_MAP[blankId];
   if (!target) return [];
   const correctAns = target.answer;
   const targetLen = correctAns.length;
+  const targetMorph = classifyBlankMorph(correctAns, cardId);
   const pool = SUBJECT_BLANK_POOL[target.subjectId] || [];
+
+  // HARD EXCLUSION: never pick any answer already visible/open on the current card!
+  const visibleAnswers = getVisibleAnswersOnCard(cardId, blankId);
+  const visiblePlain = getCardVisiblePlainText(cardId);
+  const isLeaked = (ans) => {
+    if (!ans || ans === correctAns) return true;
+    if (visibleAnswers.has(ans)) return true;
+    if (ans.length >= 2 && visiblePlain.includes(ans)) return true;
+    return false;
+  };
+  const isSubstringOverlap = (a, b) => {
+    if (a.length < 3 || b.length < 3) return false;
+    return a.includes(b) || b.includes(a);
+  };
 
   const seenAns = new Set([correctAns]);
   const candidates = [];
+
+  // 1. Category-specific extra distractors (e.g., 歌唱共通教材 non-listed famous songs)
+  const extraList = EXTRA_CARD_DISTRACTORS[cardId];
+  if (extraList) {
+    for (let i = 0; i < extraList.length; i++) {
+      const ans = extraList[i];
+      if (seenAns.has(ans) || isLeaked(ans)) continue;
+      seenAns.add(ans);
+      const lenDiff = Math.abs(ans.length - targetLen);
+      candidates.push({ answer: ans, score: -30 + lenDiff + Math.random() * 2.5 });
+    }
+  }
+
+  // 2. Curated Semantic Confusion Groups (exact 指導要領 exam confusions!)
+  for (let g = 0; g < SEMANTIC_DISTRACTOR_GROUPS.length; g++) {
+    const grp = SEMANTIC_DISTRACTOR_GROUPS[g];
+    if (grp.includes(correctAns)) {
+      for (let i = 0; i < grp.length; i++) {
+        const ans = grp[i];
+        if (seenAns.has(ans) || isLeaked(ans)) continue;
+        seenAns.add(ans);
+        const lenDiff = Math.abs(ans.length - targetLen);
+        const overlapPen = isSubstringOverlap(ans, correctAns) ? 6 : 0;
+        candidates.push({ answer: ans, score: -24 + lenDiff * 0.7 + overlapPen + Math.random() * 2.0 });
+      }
+    }
+  }
+
+  // 3. Same-subject pool (strictly excluding SONG_TITLE on non-song cards & matching POS/morphology!)
   for (let i = 0; i < pool.length; i++) {
     const cand = pool[i];
-    if (!cand || seenAns.has(cand.answer)) continue;
-    // Avoid trivial substring overlaps when possible
-    if (cand.answer.length >= 2 && correctAns.length >= 2) {
-      if (cand.answer === correctAns) continue;
-    }
+    if (!cand || seenAns.has(cand.answer) || isLeaked(cand.answer)) continue;
+    if (cardId !== "mus_s5_2" && cand.cardId === "mus_s5_2") continue; // Never leak song titles into non-song cards!
+    if (cand.cardId === cardId && appState.testCardBlanks && appState.testCardBlanks[cand.blankId]) continue;
     seenAns.add(cand.answer);
+    const candMorph = classifyBlankMorph(cand.answer, cand.cardId);
+    const morphPenalty = (candMorph === targetMorph)
+      ? 0
+      : ((candMorph.startsWith("NOUN") && targetMorph.startsWith("NOUN")) ? 4 : 26);
     const lenDiff = Math.abs(cand.answer.length - targetLen);
-    const sameCardBonus = (cand.cardId === cardId) ? -3 : 0;
-    const sameStepBonus = (cand.stepId === target.stepId) ? -1.5 : 0;
-    const score = lenDiff + sameCardBonus + sameStepBonus + Math.random() * 2.5;
+    const overlapPen = isSubstringOverlap(cand.answer, correctAns) ? 14 : 0;
+    const hiddenSameCardBonus = (cand.cardId === cardId) ? -3 : 0;
+    const sameStepBonus = (cand.cardId !== cardId && cand.stepId === target.stepId) ? -1.5 : 0;
+    const score = morphPenalty + lenDiff * 1.1 + overlapPen + hiddenSameCardBonus + sameStepBonus + Math.random() * 2.0;
     candidates.push({ answer: cand.answer, score });
   }
-  candidates.sort((a, b) => a.score - b.score);
 
+  // 4. Cross-subject same-POS pool (for verbs/modifiers/num_sym when same-subject lacks enough same-POS terms)
+  const goodCount = candidates.filter((c) => c.score < 12).length;
+  if (goodCount < 5 && cardId !== "mus_s5_2") {
+    const allInfos = Object.values(BLANK_INFO_MAP);
+    for (let i = 0; i < allInfos.length; i++) {
+      const cand = allInfos[i];
+      if (!cand || cand.subjectId === target.subjectId || cand.cardId === "mus_s5_2") continue;
+      if (seenAns.has(cand.answer) || isLeaked(cand.answer)) continue;
+      const candMorph = classifyBlankMorph(cand.answer, cand.cardId);
+      if (candMorph !== targetMorph) continue;
+      seenAns.add(cand.answer);
+      const lenDiff = Math.abs(cand.answer.length - targetLen);
+      const overlapPen = isSubstringOverlap(cand.answer, correctAns) ? 14 : 0;
+      candidates.push({ answer: cand.answer, score: 6 + lenDiff * 1.1 + overlapPen + Math.random() * 2.0 });
+    }
+  }
+
+  candidates.sort((a, b) => a.score - b.score);
   const distractors = candidates.slice(0, 3).map((c) => c.answer);
-  // Fallback across all subjects if fewer than 3 distractors
+
+  // Ultimate fallback if fewer than 3 distractors
   if (distractors.length < 3) {
     const allInfos = Object.values(BLANK_INFO_MAP);
     for (let i = 0; i < allInfos.length && distractors.length < 3; i++) {
       const a = allInfos[i].answer;
-      if (!seenAns.has(a)) {
+      if (allInfos[i].cardId === "mus_s5_2" && cardId !== "mus_s5_2") continue;
+      if (!seenAns.has(a) && !isLeaked(a)) {
         seenAns.add(a);
         distractors.push(a);
       }
@@ -5379,6 +5601,7 @@ function closeFourChoiceModal() {
 function openFourChoiceModal(blankId, testCardId, chipEl) {
   const modal = document.getElementById("fourChoiceModal");
   const titleEl = document.getElementById("fcModalTitle");
+  const ctxEl = document.getElementById("fcContextBox");
   const listEl = document.getElementById("fcOptionsList");
   const fbEl = document.getElementById("fcFeedback");
   const nextBtn = document.getElementById("fcNextBtn");
@@ -5391,6 +5614,15 @@ function openFourChoiceModal(blankId, testCardId, chipEl) {
 
   activeFourChoiceCtx = { blankId, testCardId, chipEl, answered: false, opts };
   if (titleEl) titleEl.textContent = `空欄 #${seqNum} を4択から選ぶ`;
+  if (ctxEl) {
+    const ctxHtml = getBlankContextHtml(testCardId, blankId);
+    if (ctxHtml) {
+      ctxEl.innerHTML = ctxHtml;
+      ctxEl.style.display = "block";
+    } else {
+      ctxEl.style.display = "none";
+    }
+  }
   if (fbEl) { fbEl.className = "fc-feedback"; fbEl.textContent = ""; }
   if (nextBtn) nextBtn.classList.remove("is-show");
   if (skipBtn) skipBtn.style.display = "inline-block";
@@ -5515,8 +5747,19 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
   const newEF = fsrsDToEf(newD);
 
   if (isFourChoiceMode && grade >= 2) {
-    newS = Math.max(1.0, Math.round(newS * 0.7 * 10) / 10);
-    newInterval = Math.max(1, Math.round(newInterval * 0.7));
+    const fcCap = (grade === 2) ? 5 : 14;
+    if (prevRep === 0 && prevS === 0 && !lapsedToday) {
+      newS = (grade === 2) ? 1.0 : 2.0;
+      newInterval = (grade === 2) ? 1 : 2;
+    } else {
+      const gainRatio = (grade === 2) ? 0.35 : 0.60;
+      const baseRef = Math.max(1.0, prevS);
+      const rawGain = Math.max(0.5, newS - baseRef);
+      const scaledS = baseRef + rawGain * gainRatio;
+      const effectiveCap = Math.max(fcCap, prevS); // 既存カードの安定性は絶対に縮めない
+      newS = Math.min(effectiveCap, Math.max(prevS, Math.round(scaledS * 10) / 10));
+      newInterval = Math.max(1, Math.round(newS));
+    }
   }
 
   if (applyFuzz && grade >= 2 && newInterval >= 3) {
@@ -6288,15 +6531,6 @@ function isBlankAutoFocused(cardId, blankId) {
     return true;
   }
 
-  if (!appState.adaptiveFocusEnabled) return false;
-  if (!c.blankStats) return false;
-  const bStat = c.blankStats[blankId];
-  if (bStat) {
-    const streak = (bStat.streak !== undefined) ? bStat.streak : (bStat.lastWrong ? 0 : bStat.correct);
-    if (streak >= 2 && !bStat.lastWrong) {
-      return true;
-    }
-  }
   return false;
 }
 
@@ -6441,12 +6675,14 @@ function getSubjectStats(subjKey) {
   const subj = SUBJECT_DATA[subjKey];
   let totalItems = 0;
   let masteredItems = 0;
+  let mastered4cItems = 0;
   let learningItems = 0;
   subj.steps.forEach((st) => {
     st.items.forEach((it) => {
       totalItems++;
       const c = getCardRecord(it.id, subjKey, it.title);
       if (c.status === "mastered") masteredItems++;
+      else if (c.status === "mastered_4choice") mastered4cItems++;
       else if (c.status === "learning") learningItems++;
     });
   });
@@ -6456,7 +6692,7 @@ function getSubjectStats(subjKey) {
   blankIds.forEach((id) => {
     if (appState.blanks[id]) openBlanks++;
   });
-  return { totalItems, masteredItems, learningItems, totalBlanks, openBlanks };
+  return { totalItems, masteredItems, mastered4cItems, learningItems, totalBlanks, openBlanks };
 }
 
 let toastTimer = null;
@@ -6477,12 +6713,14 @@ function showToast(msg) {
 function updateHeaderAndTabs() {
   const subjKeys = Object.keys(SUBJECT_DATA);
   let totalMastered = 0;
+  let totalMastered4c = 0;
   let totalItems = 0;
   const statsMap = {};
   subjKeys.forEach((k) => {
     const st = getSubjectStats(k);
     statsMap[k] = st;
     totalMastered += st.masteredItems;
+    totalMastered4c += st.mastered4cItems;
     totalItems += st.totalItems;
   });
 
@@ -6490,9 +6728,11 @@ function updateHeaderAndTabs() {
   if (SUBJECT_DATA[appState.activeSubject]) {
     const cur = statsMap[appState.activeSubject];
     const shortName = appState.activeSubject === "art" ? "図工" : SUBJECT_DATA[appState.activeSubject].name;
-    pill.textContent = `${shortName} 習得 ${cur.masteredItems}/${cur.totalItems}`;
+    const m4 = cur.mastered4cItems > 0 ? `・4択 ${cur.mastered4cItems}` : "";
+    pill.textContent = `${shortName} 完全 ${cur.masteredItems}${m4}/${cur.totalItems}`;
   } else {
-    pill.textContent = `全体 習得 ${totalMastered}/${totalItems}`;
+    const m4 = totalMastered4c > 0 ? `・4択 ${totalMastered4c}` : "";
+    pill.textContent = `全体 完全 ${totalMastered}${m4}/${totalItems}`;
   }
 
   // 本日の復習バッジ
@@ -6630,7 +6870,7 @@ function renderGradeButtonsHtml(cardId, isDueSession = false) {
     { g: 4, cls: "g4", main: "◎ 簡単", sub: "全空欄を迷わず即答" }
   ];
 
-  const fcNotice = appState.fourChoiceModeEnabled ? `<div class="four-choice-badge">🎯 4択タップモード中（忘却曲線保護のためFSRS間隔を0.7倍・上限「◯ 普通」に控えめ補正）</div>` : "";
+  const fcNotice = appState.fourChoiceModeEnabled ? `<div class="four-choice-badge">🎯 4択タップモード中（増加分を控えめ補正・上限 ◯14日 / △5日・合格で「◎ 4択習得」）</div>` : "";
   return fcNotice + `<div class="test-grade-Row">` + defs.map((d) => {
     const sim = calculateSchedule(c, d.g, todayStr, false, Boolean(appState.fourChoiceModeEnabled));
     let nextTxt = "";
@@ -6705,13 +6945,16 @@ function renderStepsView(subj) {
       if (c.status === "learning") {
         statusBadgeClass = "master-status-badge is-learning";
         statusBadgeText = "● 進行中";
+      } else if (c.status === "mastered_4choice") {
+        statusBadgeClass = "master-status-badge is-mastered-4c";
+        statusBadgeText = "◎ 4択習得";
       } else if (c.status === "mastered") {
         statusBadgeClass = "master-status-badge is-mastered";
-        statusBadgeText = "✓ 習得済み";
+        statusBadgeText = "✓ 完全習得";
       }
 
       html += `
-        <article class="study-card ${c.status === "mastered" ? "mastered" : ""} ${isTesting ? "testing-mode" : ""}" data-item-id="${it.id}">
+        <article class="study-card ${c.status === "mastered" ? "mastered" : (c.status === "mastered_4choice" ? "mastered-4c" : "")} ${isTesting ? "testing-mode" : ""}" data-item-id="${it.id}">
           <div class="card-header-stack">
             <div class="card-tags">
               <span class="source-tag ${srcClass}">${escapeHtml(it.sourceLabel)}</span>
@@ -6771,7 +7014,7 @@ function renderStepsView(subj) {
                   💡 すべて開けて答え合わせ
                 </button>
                 <span class="test-rule-hint">
-                  ※抜けは<strong>黒塗りに戻してから判定</strong>（△・◯で進めても、黒塗り箇所だけ次回ピンポイント復習されます）
+                  ${appState.fourChoiceModeEnabled ? "※4択で不正解の箇所は<strong>自動で黒塗りのまま記録</strong>され、次回ピンポイント復習に回ります" : "※抜けは<strong>黒塗りに戻してから判定</strong>（△・◯で進めても、黒塗り箇所だけ次回ピンポイント復習されます）"}
                 </span>
               </div>
               ${renderPracticalPassBannerHtml(it.id)}
@@ -7368,7 +7611,7 @@ function renderDueReviewView() {
                 💡 すべて開けて答え合わせ
               </button>
               <span class="test-rule-hint">
-                ※抜けは<strong>黒塗りに戻してから判定</strong>（△・◯で進めても、黒塗り箇所だけ次回ピンポイント復習されます）
+                ${appState.fourChoiceModeEnabled ? "※4択で不正解の箇所は<strong>自動で黒塗りのまま記録</strong>され、次回ピンポイント復習に回ります" : "※抜けは<strong>黒塗りに戻してから判定</strong>（△・◯で進めても、黒塗り箇所だけ次回ピンポイント復習されます）"}
               </span>
             </div>
             ${renderPracticalPassBannerHtml(targetItem.id)}
@@ -7497,7 +7740,7 @@ function renderDueReviewView() {
           ${curve.forecastHtml}
         </div>
         <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;font-size:0.74rem;color:var(--text-sub);">
-          <span class="next-due-tag">自動緑開示: ${appState.adaptiveFocusEnabled ? "ON（2連続正解）" : "OFF"}</span>
+          <span class="next-due-tag">過去問コアのみ: ${appState.examCoreClozeEnabled ? "ON" : "OFF"}</span>
           <span class="next-due-tag">同STEP兄弟回避: ${appState.burySiblingsEnabled ? "ON" : "OFF"}</span>
           <span class="next-due-tag">間隔ゆらぎ: ON（±10%）</span>
           <span class="next-due-tag">段階クローズ: ${appState.progressiveClozeEnabled ? "ON（8個刻み）" : "OFF"}</span>
@@ -7583,11 +7826,22 @@ function applyCardReviewGrade(cardId, grade, isDueSession) {
   if (grade === 1) {
     c.status = "learning";
     appState.mastery[cardId] = false;
+  } else if (appState.fourChoiceModeEnabled) {
+    // 4択モードでの合格：すでに完全習得なら維持、それ以外は条件達成で「4択習得」へ昇格
+    if (c.status === "mastered") {
+      appState.mastery[cardId] = true;
+    } else if (grade >= 3 && (c.interval >= 7 || c.repetition >= 2)) {
+      c.status = "mastered_4choice";
+      appState.mastery[cardId] = false;
+    } else {
+      c.status = "learning";
+      appState.mastery[cardId] = false;
+    }
   } else if (grade >= 3 && (c.interval >= 10 || c.repetition >= 2)) {
     c.status = "mastered";
     appState.mastery[cardId] = true;
   } else {
-    c.status = "learning";
+    if (c.status !== "mastered_4choice") c.status = "learning";
     appState.mastery[cardId] = false;
   }
 
@@ -7722,15 +7976,7 @@ function setupEventListeners() {
     renderApp();
   });
 
-  document.getElementById("btnToggleAdaptiveFocus").addEventListener("click", () => {
-    appState.adaptiveFocusEnabled = !appState.adaptiveFocusEnabled;
-    appState.testCardBlanks = {};
-    appState.testCardAutoBlanks = {};
-    appState.testCardStageOpenBlanks = {};
-    saveStateToDB();
-    renderApp();
-    showToast(`自動穴埋め調整を ${appState.adaptiveFocusEnabled ? "ON" : "OFF"} にしました`);
-  });
+
 
   const progBtnEl = document.getElementById("btnToggleProgressiveCloze");
   if (progBtnEl) {
@@ -7778,7 +8024,7 @@ function setupEventListeners() {
       appState.fourChoiceModeEnabled = !appState.fourChoiceModeEnabled;
       saveStateToDB();
       renderApp();
-      showToast(`4択タップ回答モードを ${appState.fourChoiceModeEnabled ? "ON（FSRS間隔0.7倍補正）" : "OFF"} にしました`);
+      showToast(`4択タップ回答モードを ${appState.fourChoiceModeEnabled ? "ON（◯上限14日 / △上限5日）" : "OFF"} にしました`);
     });
   }
 
@@ -7859,9 +8105,10 @@ function setupEventListeners() {
           ctx.chipEl.setAttribute("aria-pressed", "true");
         }
         refreshPracticalPassSlot(ctx.testCardId);
+        if (fcNextEl) fcNextEl.classList.add("is-show");
         setTimeout(() => {
           if (activeFourChoiceCtx === ctx) closeFourChoiceModal();
-        }, 360);
+        }, 950);
       } else {
         btn.classList.add("is-wrong");
         ctx.opts.forEach((o, i) => {
@@ -7918,7 +8165,7 @@ function setupEventListeners() {
       appState.fourChoiceModeEnabled = !appState.fourChoiceModeEnabled;
       saveStateToDB();
       renderApp();
-      showToast(`4択タップ回答モードを ${appState.fourChoiceModeEnabled ? "ON（FSRS間隔0.7倍補正）" : "OFF"} にしました`);
+      showToast(`4択タップ回答モードを ${appState.fourChoiceModeEnabled ? "ON（◯上限14日 / △上限5日）" : "OFF"} にしました`);
       return;
     }
 
