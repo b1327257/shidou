@@ -1903,7 +1903,7 @@
         <button type="button" id="btnToggleAdaptiveFocus" class="ctrl-btn" title="テスト時、十分定着した穴埋めを自動開示して苦手箇所に集中します">自動穴埋め調整: ON</button>
         <button type="button" id="btnToggleProgressiveCloze" class="ctrl-btn" title="空欄が多いカードは初回8個ずつ段階的に黒塗り範囲を広げます">段階クローズ: ON</button>
         <button type="button" id="btnTogglePracticalPass" class="ctrl-btn" title="4択試験向けに正答率85%以上で合格進行（抜けだけ次回ピンポイント復習）を推奨します">実践基準(85%): ON</button>
-        <button type="button" id="btnToggleExamCore" class="ctrl-btn" title="過去5年分(R3〜R7)の過去問コア語だけ黒塗りにして暗記負荷を削減します">過去問コアのみ: OFF</button>
+        <button type="button" id="btnToggleExamCore" class="ctrl-btn" title="過去5年分(R3〜R7)の過去問コア語だけ黒塗りにして暗記負荷を削減します">過去問コアのみ: ON</button>
         <button type="button" id="btnToggleFourChoice" class="ctrl-btn" title="テスト時の空欄タップを4択選択式にします（忘却曲線保護のためFSRS間隔0.7倍）">4択タップ: OFF</button>
         <button type="button" id="btnExamPriorityFilter" class="ctrl-btn" title="過去5年分(R3〜R7)の出題頻度ランクで絞り込みます">過去問優先: すべて</button>
       </div>
@@ -5118,7 +5118,7 @@ const appState = {
   progressiveClozeEnabled: true,
   practicalPassEnabled: true,
   examPriorityFilter: "all",
-  examCoreClozeEnabled: false,
+  examCoreClozeEnabled: true,
   fourChoiceModeEnabled: false,
   quizCategoryFilter: "all",
   burySiblingsEnabled: true,
@@ -6300,6 +6300,33 @@ function isBlankAutoFocused(cardId, blankId) {
   return false;
 }
 
+function getDistributedStageActiveSet(bids, limitCount) {
+  const n = bids.length;
+  const active = new Set();
+  if (limitCount >= n) {
+    bids.forEach((b) => active.add(b));
+    return active;
+  }
+  // Pick limitCount blanks evenly distributed across the whole card (never clumped at the top)
+  const step = n / limitCount;
+  for (let k = 0; k < limitCount; k++) {
+    let idx = Math.floor((k + 0.5) * step);
+    if (idx >= n) idx = n - 1;
+    while (active.has(bids[idx]) && idx + 1 < n) idx++;
+    active.add(bids[idx]);
+  }
+  return active;
+}
+
+function getCardCoreBlankCount(cardId) {
+  const bids = CARD_BLANKS_MAP[cardId] || [];
+  let cnt = 0;
+  for (let i = 0; i < bids.length; i++) {
+    if (EXAM_CORE_BLANKS[bids[i]]) cnt++;
+  }
+  return { coreCount: cnt, totalCount: bids.length };
+}
+
 function initTestCardBlanks(cardId) {
   appState.testCardBlanks = {};
   appState.testCardAutoBlanks = {};
@@ -6307,12 +6334,13 @@ function initTestCardBlanks(cardId) {
   const bids = CARD_BLANKS_MAP[cardId] || [];
   const coreOnly = Boolean(appState.examCoreClozeEnabled);
   const stageInfo = coreOnly ? { active: false, limitCount: bids.length } : getCardClozeStageInfo(cardId);
+  const distributedSet = stageInfo.active ? getDistributedStageActiveSet(bids, stageInfo.limitCount) : null;
   let autoCount = 0;
   let hiddenCount = 0;
   let activeCount = 0;
-  bids.forEach((bid, idx) => {
+  bids.forEach((bid) => {
     const nonCoreOpen = coreOnly && !EXAM_CORE_BLANKS[bid];
-    const beyondStage = stageInfo.active && (idx >= stageInfo.limitCount);
+    const beyondStage = Boolean(distributedSet && !distributedSet.has(bid));
     if (nonCoreOpen || beyondStage) {
       appState.testCardBlanks[bid] = true;
       appState.testCardAutoBlanks[bid] = false;
@@ -6328,7 +6356,7 @@ function initTestCardBlanks(cardId) {
     else hiddenCount++;
   });
   if (activeCount > 0 && hiddenCount === 0) {
-    bids.forEach((bid, idx) => {
+    bids.forEach((bid) => {
       if (appState.testCardStageOpenBlanks[bid]) return;
       appState.testCardBlanks[bid] = false;
       appState.testCardAutoBlanks[bid] = false;
@@ -6360,10 +6388,16 @@ function renderTextWithBlanks(rawText, activeTestCardId = null) {
         appState.testCardAutoBlanks[blankId] = auto;
       }
     } else {
-      isRevealed = Boolean(appState.blanks[blankId]);
+      if (appState.examCoreClozeEnabled && !EXAM_CORE_BLANKS[blankId]) {
+        isRevealed = true;
+      } else {
+        isRevealed = Boolean(appState.blanks[blankId]);
+      }
     }
 
-    const isStageOpen = Boolean(isTesting && appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[blankId]);
+    const isStageOpen = isTesting
+      ? Boolean(appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[blankId])
+      : Boolean(appState.examCoreClozeEnabled && !EXAM_CORE_BLANKS[blankId]);
     const cRec = activeTestCardId ? appState.spacedCards[activeTestCardId] : null;
     const isLeech = Boolean(cRec && cRec.blankStats && isBlankLeech(cRec.blankStats[blankId]));
     const stateClass = isRevealed ? (isStageOpen ? "is-stage-open" : (isAutoOpen ? "is-auto-open" : "is-open")) : "is-hidden";
@@ -6685,7 +6719,7 @@ function renderStepsView(subj) {
               ${it.examBadge ? `<span class="exam-badge">${escapeHtml(it.examBadge)}</span>` : ""}
               ${renderCardScheduleTag(it.id)}
               ${(c.pinpointPassedBlanks && Object.keys(c.pinpointPassedBlanks).length > 0) ? `<span class="pinpoint-tag">苦手ピンポイント</span>` : ""}
-              ${(() => { const st = getCardClozeStageInfo(it.id); return st.active ? `<span class="stage-tag">段階 ${st.stage}/${st.totalStages}（${st.limitCount}/${st.totalBlanks}個）</span>` : ""; })()}
+              ${(() => { if (appState.examCoreClozeEnabled) { const cc = getCardCoreBlankCount(it.id); return `<span class="stage-tag">🎯 過去問コア ${cc.coreCount}/${cc.totalCount}個</span>`; } const st = getCardClozeStageInfo(it.id); return st.active ? `<span class="stage-tag">段階分散 ${st.stage}/${st.totalStages}（${st.limitCount}/${st.totalBlanks}個）</span>` : ""; })()}
               ${(() => { const lc = getCardLeechBlanks(it.id); return lc.length > 0 ? `<span class="leech-tag">⚠️ 要工夫 ${lc.length}箇所</span>` : ""; })()}
             </div>
             <h3 class="card-title">${escapeHtml(it.title)}</h3>
@@ -6715,8 +6749,10 @@ function renderStepsView(subj) {
                 <span class="test-step-arrow">➔</span>
                 <span><span class="test-step-badge">3</span> <span class="test-step-focus">間違えた箇所は黒塗りに戻して判定</span></span>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button type="button" class="card-act-btn" data-test-reset-blanks="${it.id}">全黒塗り</button>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="ctrl-btn ${appState.examCoreClozeEnabled ? "active-filter" : ""}" data-due-toggle-core="1">過去問コアのみ: ${appState.examCoreClozeEnabled ? "ON" : "OFF"}</button>
+                <button type="button" class="ctrl-btn ${appState.fourChoiceModeEnabled ? "active-filter" : ""}" data-due-toggle-fc="1">4択タップ: ${appState.fourChoiceModeEnabled ? "ON" : "OFF"}</button>
+                <button type="button" class="card-act-btn" data-test-reset-blanks="${it.id}">${appState.examCoreClozeEnabled ? "コア再黒塗り" : "全黒塗り"}</button>
                 <button type="button" class="card-act-btn" data-test-cancel="${it.id}">✕ 閉じる</button>
               </div>
             </div>
@@ -7865,9 +7901,13 @@ function setupEventListeners() {
     const dueCoreBtn = e.target.closest("[data-due-toggle-core]");
     if (dueCoreBtn) {
       appState.examCoreClozeEnabled = !appState.examCoreClozeEnabled;
-      appState.testCardBlanks = {};
-      appState.testCardAutoBlanks = {};
-      appState.testCardStageOpenBlanks = {};
+      if (appState.activeTestCardId) {
+        initTestCardBlanks(appState.activeTestCardId);
+      } else {
+        appState.testCardBlanks = {};
+        appState.testCardAutoBlanks = {};
+        appState.testCardStageOpenBlanks = {};
+      }
       saveStateToDB();
       renderApp();
       showToast(`過去問コア語のみ黒塗りを ${appState.examCoreClozeEnabled ? "ON" : "OFF"} にしました`);
@@ -7944,6 +7984,7 @@ function setupEventListeners() {
         appState.activeTestCardId = cardId;
         appState.testCardBlanks = {};
         appState.testCardAutoBlanks = {};
+        appState.testCardStageOpenBlanks = {};
       }
       renderApp();
       return;
@@ -7968,12 +8009,13 @@ function setupEventListeners() {
       appState.testCardAutoBlanks = {};
       appState.testCardStageOpenBlanks = {};
       bids.forEach((bid) => {
-        appState.testCardBlanks[bid] = false;
+        const nonCoreOpen = Boolean(appState.examCoreClozeEnabled && !EXAM_CORE_BLANKS[bid]);
+        appState.testCardBlanks[bid] = nonCoreOpen;
         appState.testCardAutoBlanks[bid] = false;
-        appState.testCardStageOpenBlanks[bid] = false;
+        appState.testCardStageOpenBlanks[bid] = nonCoreOpen;
       });
       renderApp();
-      showToast("全空欄を黒塗りに戻しました");
+      showToast(appState.examCoreClozeEnabled ? "過去問コア空欄をすべて黒塗りに戻しました" : "全空欄を黒塗りに戻しました");
       return;
     }
 
