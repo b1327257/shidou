@@ -6082,6 +6082,8 @@ const RETEST_COOLDOWN_MINUTES = 10;
 
 function isBlankLeech(bStat) {
   if (!bStat) return false;
+  // 直近2回連続で正解できていれば要工夫（リーチ）を解除
+  if (!bStat.lastWrong && Number(bStat.streak || 0) >= 2) return false;
   const w = Number(bStat.wrong || 0);
   const c = Number(bStat.correct || 0);
   if (w < 4) return false;
@@ -6094,6 +6096,8 @@ function getCardLeechBlanks(cardId) {
   const bids = CARD_BLANKS_MAP[cardId] || [];
   const leeches = [];
   bids.forEach((bid) => {
+    // 過去問コアのみON時は対象外の非コア空欄をリーチ警告に出さない
+    if (appState.examCoreClozeEnabled && !EXAM_CORE_BLANKS[bid]) return;
     const st = c.blankStats[bid];
     if (isBlankLeech(st)) {
       leeches.push({
@@ -6633,7 +6637,7 @@ function renderTextWithBlanks(rawText, activeTestCardId = null) {
       ? Boolean(appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[blankId])
       : Boolean(appState.examCoreClozeEnabled && !EXAM_CORE_BLANKS[blankId]);
     const cRec = activeTestCardId ? appState.spacedCards[activeTestCardId] : null;
-    const isLeech = Boolean(cRec && cRec.blankStats && isBlankLeech(cRec.blankStats[blankId]));
+    const isLeech = Boolean(!isStageOpen && cRec && cRec.blankStats && isBlankLeech(cRec.blankStats[blankId]));
     const stateClass = isRevealed ? (isStageOpen ? "is-stage-open" : (isAutoOpen ? "is-auto-open" : "is-open")) : "is-hidden";
     const leechClass = isLeech ? " is-leech" : "";
     return `<button type="button" class="blank-chip ${stateClass}${leechClass}" data-blank-id="${blankId}" ${isTesting ? `data-test-card-id="${activeTestCardId}"` : ""} aria-pressed="${isRevealed}"><span class="blank-num">${isLeech ? "⚠" : ""}${seqNum}</span><span class="blank-ans">${answerText}</span></button>`;
@@ -8101,7 +8105,7 @@ function setupEventListeners() {
         appState.testCardAutoBlanks[ctx.blankId] = false;
         if (ctx.chipEl) {
           ctx.chipEl.classList.add("is-open");
-          ctx.chipEl.classList.remove("is-hidden", "is-auto-open");
+          ctx.chipEl.classList.remove("is-hidden", "is-auto-open", "is-leech");
           ctx.chipEl.setAttribute("aria-pressed", "true");
         }
         refreshPracticalPassSlot(ctx.testCardId);
