@@ -1299,6 +1299,80 @@
       color: var(--text-sub);
       margin-bottom: 18px;
     }
+    .blank-chip.is-stage-open {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #64748b;
+      opacity: 0.82;
+    }
+    .blank-chip.is-stage-open .blank-num {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+    .blank-chip.is-leech {
+      box-shadow: inset 3px 0 0 #dc2626;
+    }
+    .leech-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .stage-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .leech-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .leech-memo-btn {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .leech-memo-btn:hover { opacity: 0.9; }
+    .cooldown-banner {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .sr-quiz-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .pinpoint-tag {
       display: inline-flex;
       align-items: center;
@@ -1628,6 +1702,52 @@
     }
 
 
+  
+    .practical-pass-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .priority-r7-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fda4af;
+    }
+    .quiz-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .quiz-cat-badge.is-trap {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #d8b4fe;
+    }
+
   </style>
 </head>
 <body>
@@ -1686,6 +1806,9 @@
         <button type="button" id="btnShowAllVisible" class="ctrl-btn">すべて表示</button>
         <button type="button" id="btnToggleUnmastered" class="ctrl-btn">未習得・進行中のみ</button>
         <button type="button" id="btnToggleAdaptiveFocus" class="ctrl-btn" title="テスト時、十分定着した穴埋めを自動開示して苦手箇所に集中します">自動穴埋め調整: ON</button>
+        <button type="button" id="btnToggleProgressiveCloze" class="ctrl-btn" title="空欄が多いカードは初回8個ずつ段階的に黒塗り範囲を広げます">段階クローズ: ON</button>
+        <button type="button" id="btnTogglePracticalPass" class="ctrl-btn" title="4択試験向けに正答率85%以上で合格進行（抜けだけ次回ピンポイント復習）を推奨します">実践基準(85%): ON</button>
+        <button type="button" id="btnExamPriorityFilter" class="ctrl-btn" title="過去問出題実績のあるカードに絞り込みます">過去問優先: すべて</button>
       </div>
     </div>
 
@@ -1707,6 +1830,14 @@
           <label for="importJsonInput" class="icon-btn" style="cursor:pointer;">JSON読み込み</label>
           <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
         </div>
+      </div>
+
+      <div class="modal-section">
+        <div style="font-size:0.84rem;font-weight:700;">FSRS・難易度係数のメンテナンス</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="rescueEfBtn" class="ctrl-btn">EF 1.50以下の張り付きカードを救済</button>
+        </div>
+        <div style="font-size:0.74rem;color:var(--text-sub);margin-top:4px;">旧仕様の同日連打などで難易度係数が下限に張り付いたカードを適正値へ補正し、FSRS安定性(S)・難易度(D)を再初期化します。</div>
       </div>
 
       <div class="modal-section">
@@ -4477,7 +4608,367 @@ const QUIZ_DATA = [
     ],
     answer: 1,
     explanation: "令和5年度（家庭 問1）・令和4年度（家庭 問1）出題。解説p.79-80「家庭生活を支える仕事を実践する喜びや、自分が作品を完成させることができたという達成感を味わう」およびp.83「調理の基礎を学習していない小学校の段階では、生の魚や肉の加熱不足が生じやすく…用いないようにする」からの出題です。"
-  }
+  },
+{
+  "id": "q_life_p01",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問1観点",
+  "question": "第1学年「きれいな花が さいたね」（植物の栽培）の単元で、学習指導要領解説の趣旨に照らして【適切でない】指導はどれか。",
+  "options": [
+    "児童が種をまいた後の変化に気付けるよう、観察カードに絵や言葉で記録する時間を確保する。",
+    "収穫した種は、学級の約束として必ず全員が家に持ち帰り、学校では保管しないようにする。",
+    "水やりや世話を通して、植物にも生命があることに気付き、親しみをもって育てられるようにする。",
+    "育てたアサガオの花びらで色水づくりをするなど、栽培と遊びをつなげて季節の変化を感じられるようにする。"
+  ],
+  "answer": 1,
+  "explanation": "栽培した種を次の学年の児童へプレゼントしたり、学校で保管して翌年の活動につなげたりする実践も重要です。「必ず各自で家に持ち帰る」と一律に限定するのは不適切です。"
+},
+{
+  "id": "q_life_p02",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問2観点",
+  "question": "第1学年「生きものとなかよし」（動物の飼育）の単元における指導上の留意点として、【適切でない】ものはどれか。",
+  "options": [
+    "生きものを探す活動では、安全面に配慮しつつ、児童自身が発見の喜びを味わえるようにする。",
+    "飼育に際しては、生きものが育つ環境や餌などを考え、生命を大切にする気持ちを育む。",
+    "生きものの生態を正確に理解させるため、観察よりも図鑑や教科書の用語暗記を中心に指導する。",
+    "飼育が終わった後の扱い（元の場所へ返す等）についても、児童と一緒に考える場を設ける。"
+  ],
+  "answer": 2,
+  "explanation": "生活科は「具体的な活動や体験を通して」学ぶ教科です。観察・飼育の直接体験を軽視し、図鑑や用語暗記を中心にする指導は学習指導要領の趣旨に反します。"
+},
+{
+  "id": "q_life_p03",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問3観点",
+  "question": "第1学年「たのしい あき いっぱい」（季節の変化と遊び）の単元における指導として、【最も適切な】ものはどれか。",
+  "options": [
+    "どんぐりや落ち葉を使った遊びは、教師があらかじめ作り方の手順書を1種類だけ配り、全員同じ作品を作らせる。",
+    "自然物を使った遊びを工夫する中で、友達のよさに気付いたり、遊びをさらに面白く改善したりできるようにする。",
+    "秋の特徴を効率よく教えるため、校庭や公園には出ず、教室で秋の写真を見てワークシートにまとめる。",
+    "木の実などの材料は安全のためすべて教師が事前に用意し、児童には拾う活動をさせない。"
+  ],
+  "answer": 1,
+  "explanation": "内容(5)「季節の変化」および(6)「自然や物を使った遊び」では、児童自身が身近な自然に触れ、遊びを工夫したり友達と関わり合ったりする体験を大切にします。"
+},
+{
+  "id": "q_life_p04",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問4観点",
+  "question": "第2学年「もっと なかよし 町たんけん」（地域と生活）の指導上の留意点として、【適切でない】ものはどれか。",
+  "options": [
+    "訪問先への事前の連絡や安全面の確認を教師が計画的に行い、保護者や地域ボランティアの協力も検討する。",
+    "児童が地域の人に質問したいことを事前に考え、あいさつや聞き方などを確かめてから出かける。",
+    "探検後のまとめでは、見つけたことや感じたことを絵・地図・劇など多様な方法で伝え合う場を設ける。",
+    "時間短縮のため、探検ルートや見学先での質問内容はすべて教師が一方的に決定し、児童の興味は扱わない。"
+  ],
+  "answer": 3,
+  "explanation": "「地域と生活」では、児童の興味・関心や疑問を出発点に探検計画を立て、地域の人々との関わりを通して地域への愛着を深めることが重視されます。"
+},
+{
+  "id": "q_life_p05",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問5観点",
+  "question": "第2学年「ぐんぐん そだて わたしのやさい」（動植物の飼育・栽培）の指導において、第1学年からの継続性を踏まえた留意点として【最も適切な】ものはどれか。",
+  "options": [
+    "第1学年でのアサガオ栽培の経験を生かし、成長の様子を比べたり、世話の仕方を工夫したりできるようにする。",
+    "第2学年では全員が同じ種類の野菜を育てなければならず、児童が育てる野菜を選ぶことは認めない。",
+    "観察記録は文章のみで書かせ、絵や写真・ものさし等の活用は控える。",
+    "収穫できたら単元を即座に終了し、自分の成長や世話の振り返りは行わない。"
+  ],
+  "answer": 0,
+  "explanation": "内容(7)「動植物の飼育・栽培」は2学年間を通して継続的に行うことが示されており、第1学年の経験を生かして見通しをもって世話や比較ができるようにすることが大切です。"
+},
+{
+  "id": "q_life_p06",
+  "subject": "life",
+  "category": "practice",
+  "badge": "授業実践・R7生活 問6観点",
+  "question": "第2学年「うごく おもちゃづくり」（自然や物を使った遊び）の指導上の留意点として、【適切でない】ものはどれか。",
+  "options": [
+    "試しながら改良する過程を大切にし、「もっと遠くへ飛ばすにはどうすればよいか」など児童の気付きを引き出す。",
+    "できたおもちゃで1年生を招待して遊ぶなど、相手意識をもった交流の場を設定する。",
+    "材料の性質（ゴムの力、風の力、磁石など）に気付きながら、遊びを工夫できるようにする。",
+    "完成度を揃えるため、試行錯誤の時間を省き、市販の工作キットを説明書通りに組み立てる活動のみにする。"
+  ],
+  "answer": 3,
+  "explanation": "生活科の「おもちゃづくり」では、身近な物を使い、試行錯誤しながら遊びや仕組みを工夫し、気付きの質を高めていく過程が中核です。"
+},
+{
+  "id": "q_art_p01",
+  "subject": "art",
+  "category": "practice",
+  "badge": "授業実践・R7図工 問4観点",
+  "question": "低学年における「工作に表す」活動（紙を折ったり重ねたりして切り、できた形を飾る授業）の指導上の留意点として、【適切でない】ものはどれか。",
+  "options": [
+    "はさみの安全な使い方や持ち方について、実演を交えて丁寧に指導する。",
+    "紙を折って切ったときに偶然できた形のおもしろさに気付き、そこから発想を広げられるようにする。",
+    "見本と寸分違わず同じ形に切れることを評価の第一基準とし、偶然できた形はやり直させる。",
+    "できた形を並べたりつないだりして飾り方を工夫する楽しさを味わえるようにする。"
+  ],
+  "answer": 2,
+  "explanation": "低学年の図画工作では、材料や用具を扱う中で生まれる偶然の形や手触りのおもしろさから発想を広げることが大切であり、見本通りの再現を強要するのは不適切です。"
+},
+{
+  "id": "q_art_p02",
+  "subject": "art",
+  "category": "practice",
+  "badge": "授業実践・R7図工 問5観点",
+  "question": "中学年において「カードで相手に気持ちを伝える」作品づくりを行う際の指導上の留意事項として、【適切でない】ものはどれか。",
+  "options": [
+    "贈る相手や伝えたい気持ちを思い浮かべながら、形や色、仕組みを工夫できるようにする。",
+    "紙を折る・切る・立てるなどの仕組みを試しながら、表したいことに合わせて材料や用具を選べるようにする。",
+    "制作の途中で友達の作品のよいところを見合う時間を設け、自分の表現の工夫につなげられるようにする。",
+    "中学年では技能の習得のみが目標であるため、誰に何を伝えたいかという思いや意図は扱わなくてよい。"
+  ],
+  "answer": 3,
+  "explanation": "図画工作科では「発想や構想」と「技能」を一体的に働かせることが重要であり、相手や伝えたい気持ちという思い・意図を抜きに技能だけを扱うのは不適切です。"
+},
+{
+  "id": "q_art_t01",
+  "subject": "art",
+  "category": "trap",
+  "badge": "ひっかけ○×・図工 学年系統",
+  "question": "小学校学習指導要領（図画工作）における「B 鑑賞」(1)アの学年系統に関する記述のうち、【誤っている（学年がすり替わっている）】ものはどれか。",
+  "options": [
+    "第1・2学年：身近な自然物や造形品、自分たちの作品などを鑑賞し、それらの形や色などを見て感じ取ったことや思ったことを話す。",
+    "第3・4学年：自分たちの作品や身近な美術作品などを鑑賞し、形や色などの造形的な特徴を基に、自分のイメージをもちながら、感じたことや思ったことを話し合うなどして、見方や感じ方を広げる。",
+    "第5・6学年：親しみのある作品などを鑑賞し、作者の心情や意図と表現の工夫、変化などについて、感じ取ったことや考えたことを話し合うなどして、見方や感じ方を深める。",
+    "第1・2学年：我が国や諸外国の美術文化の伝統と創造について、時代背景を踏まえて批評的に話し合い、見方や感じ方を深める。"
+  ],
+  "answer": 3,
+  "explanation": "「造形的な特徴を基に〜広げる」が中学年、「作者の心情や意図と表現の工夫〜深める」が高学年です。低学年で時代背景を踏まえた批評的鑑賞を扱うのは明らかな学年すり替えです。"
+},
+{
+  "id": "q_art_t02",
+  "subject": "art",
+  "category": "trap",
+  "badge": "ひっかけ○×・図工 2活動対比",
+  "question": "『小学校学習指導要領解説 図画工作編』における「造形遊びをする」活動と「絵や立体，工作に表す」活動の対比として、【誤っている】ものはどれか。",
+  "options": [
+    "「造形遊びをする」活動は、身近な自然物や人工の材料の形や色などの特徴から発想し、行為を通して形や色を生み出す活動である。",
+    "「絵や立体，工作に表す」活動は、感じたことや想像したこと、見たこと、伝え合いたいことなどから発想し、表したいことを絵や立体、工作に表す活動である。",
+    "「造形遊びをする」活動は、必ず完成作品を持ち帰ることを目的として行うため、第1・2学年のみで扱い、高学年では行わない。",
+    "「絵や立体，工作に表す」活動と「造形遊びをする」活動は、いずれも全学年（低・中・高学年）に位置付けられている。"
+  ],
+  "answer": 2,
+  "explanation": "「造形遊びをする」活動は低・中・高すべての学年に位置付けられており、作品を残すこと自体よりも材料や場所との関わり・行為を通した発想や構想を重視します。"
+},
+{
+  "id": "q_home_p01",
+  "subject": "home",
+  "category": "practice",
+  "badge": "授業実践・家庭 調理実習の指導",
+  "question": "『小学校学習指導要領解説 家庭編』における調理実習（第3 指導計画の作成と内容の取扱い）の指導上の留意点として、【適切でない】ものはどれか。",
+  "options": [
+    "食物アレルギーを有する児童への配慮として、事前に保護者や養護教諭等と連携し、食材の代替などの対策を講じる。",
+    "小学校段階では食中毒防止の観点から、生の魚や肉は加熱不足が生じやすいため、調理実習の題材としては原則用いないようにする。",
+    "安全や衛生に留意し、手洗い・身支度・包丁や熱源の安全な扱い方を事前に指導してから実習を行う。",
+    "実習時間を短縮するため、後片付けや用具の洗浄はすべて教師が行い、児童は調理工程のみを体験する。"
+  ],
+  "answer": 3,
+  "explanation": "家庭科の調理実習では、計画・準備・調理だけでなく、配膳・会食・後片付け・衛生管理までを一貫した実践的・体験的な活動として指導します。"
+},
+{
+  "id": "q_home_p02",
+  "subject": "home",
+  "category": "practice",
+  "badge": "授業実践・R7家庭 問6観点",
+  "question": "家庭科「C 消費生活・環境」(1)「物や金銭の使い方と買物」の授業における指導内容として、学習指導要領の趣旨に照らし【適切でない】ものはどれか。",
+  "options": [
+    "身近な物の購入を通して、購入に必要な情報（品質表示・価格・量など）の集め方や整理の仕方を考える。",
+    "計画的な金銭の使い方や、本当に必要かどうかを考えて選択することの大切さに気付かせる。",
+    "売買契約の基礎や、身近な消費生活におけるトラブルへの基本的な対処の仕方にも目を向ける。",
+    "最も安価な商品を選ぶことだけが正しい消費行動であると結論付け、品質や環境への配慮は扱わない。"
+  ],
+  "answer": 3,
+  "explanation": "消費生活の指導では、価格だけでなく品質・安全性・必要性・環境への影響など多角的な視点から選択・判断する力を育てます。"
+},
+{
+  "id": "q_home_t01",
+  "subject": "home",
+  "category": "trap",
+  "badge": "ひっかけ○×・家庭 内容構成",
+  "question": "『小学校学習指導要領解説 家庭編』における「内容構成の考え方」に関する記述として、【誤っている】ものはどれか。",
+  "options": [
+    "小学校家庭科の内容は、「A 家族・家庭生活」「B 衣食住の生活」「C 消費生活・環境」の3つの内容で構成されている。",
+    "生活の営みに係る見方・考え方として、「家族や家庭、衣食住、消費や環境などに係る生活事象を、協力・協働、健康・快適・安全、生活文化の継承・創造、持続可能な社会の構築等の視点で捉える」ことが示されている。",
+    "児童の発達を踏まえ、自分から家族、地域へと広がる「空間軸」と、過去・現在・未来をつなぐ「時間軸」を意識して内容を構成している。",
+    "小学校家庭科は第3学年から第6学年までの4年間で履修し、第3・4学年で基礎、第5・6学年で応用を扱う構成になっている。"
+  ],
+  "answer": 3,
+  "explanation": "小学校家庭科は「第5学年及び第6学年」の2年間で履修する教科です（第3・4学年での履修という記述は誤り）。"
+},
+{
+  "id": "q_home_t02",
+  "subject": "home",
+  "category": "trap",
+  "badge": "ひっかけ○×・家庭 B衣食住",
+  "question": "小学校学習指導要領（家庭）「B 衣食住の生活」に関する記述として、【誤っている】ものはどれか。",
+  "options": [
+    "調理の基礎では、ゆでる・いためる調理や、米飯及びみそ汁の調理を取り上げる。",
+    "栄養を考えた食事では、五大栄養素の働きや食品の栄養的な特徴を知り、1食分の献立を考える。",
+    "布を用いた製作では、手縫いやミシン縫いを用いて、生活を豊かにする物を工夫して製作する。",
+    "快適な住まい方では、整理・整頓や清掃は扱うが、暑さ・寒さや通風・換気、採光については中学校技術・家庭科のみで扱う。"
+  ],
+  "answer": 3,
+  "explanation": "B(6)「快適な住まい方」では、整理・整頓や清掃に加え、季節の変化に合わせた暑さ・寒さへの対応、通風・換気、採光、音なども小学校で扱います。"
+},
+{
+  "id": "q_for_p01",
+  "subject": "foreign",
+  "category": "practice",
+  "badge": "授業実践・R7外国語 問5観点",
+  "question": "小学校外国語科（第5・6学年）の「話すこと［発表］」において、「自分の趣味や得意なこと」を発表する活動の指導として、【最も適切な】ものはどれか。",
+  "options": [
+    "発表原稿は一字一句誤りのないようすべて暗記させ、ジェスチャーや表情、写真などの視覚資料は使わせない。",
+    "相手意識や目的意識をもたせ、聞く人に伝わるように声の大きさや速さ、アイコンタクト、実物や絵の提示などを工夫させる。",
+    "発表の前に中学校レベルの文法用語（現在完了形・関係代名詞など）を体系的に講義してから原稿を書かせる。",
+    "発音の正確さのみを評価し、聞き手が質問したり感想を伝えたりするやり取りは一切行わない。"
+  ],
+  "answer": 1,
+  "explanation": "外国語科の「話すこと［発表］」では、目的・場面・状況に応じて、聞き手に伝わるよう表現や視覚資料・非言語表現を工夫して伝える指導が重視されます。"
+},
+{
+  "id": "q_for_t01",
+  "subject": "foreign",
+  "category": "trap",
+  "badge": "ひっかけ○×・外国語 3・4年 vs 5・6年",
+  "question": "小学校における「外国語活動（第3・4学年）」と「外国語科（第5・6学年）」の比較として、【誤っている（学年がすり替わっている）】ものはどれか。",
+  "options": [
+    "外国語活動（第3・4学年）は「聞くこと」「話すこと［やり取り］」「話すこと［発表］」の3領域で目標が示されている。",
+    "外国語科（第5・6学年）は、上記3領域に「読むこと」「書くこと」を加えた5領域で目標が示されている。",
+    "外国語活動（第3・4学年）の目標では、コミュニケーションを図る「素地」となる資質・能力を育成するとしている。",
+    "外国語科（第5・6学年）の目標では、外国語活動と同じく「素地」を育成するとし、「基礎」は中学校で育成するとしている。"
+  ],
+  "answer": 3,
+  "explanation": "第3・4学年（外国語活動）が「素地」、第5・6学年（外国語科）が「基礎」、中学校が「簡単な情報や考えなどを理解したり表現したり伝え合ったりする資質・能力」という系統です。"
+},
+{
+  "id": "q_for_t02",
+  "subject": "foreign",
+  "category": "trap",
+  "badge": "ひっかけ○×・外国語 文字と文法",
+  "question": "小学校学習指導要領（外国語科）第3「指導計画の作成と内容の取扱い」における文字指導・文法指導の配慮事項として、【誤っている】ものはどれか。",
+  "options": [
+    "音声で十分に慣れ親しんだ語句や表現を、文字と結び付けて読んだり書いたりできるように指導する。",
+    "文法用語の解説や語順の機械的な暗記に偏ることなく、実際のコミュニケーションの中で気付きを促すようにする。",
+    "文字指導は音声指導に先行して行い、まずアルファベット全文字の書き取りとスペリングテストを完了してから音声活動に入る。",
+    "国語科におけるローマ字の学習との関連を図りつつ、日本語と英語の音声や文字の違いに気付かせる。"
+  ],
+  "answer": 2,
+  "explanation": "小学校では「音声で十分に慣れ親しんだ上で」文字を導入するのが鉄則です。音声に先行して書き取りやスペリングテストを課すのは指導要領の趣旨に反します。"
+},
+{
+  "id": "q_for_t03",
+  "subject": "foreign",
+  "category": "trap",
+  "badge": "ひっかけ○×・外国語 言語材料",
+  "question": "『小学校学習指導要領解説 外国語活動・外国語編』における小学校外国語科の言語材料（語数・文構造）に関する記述として、【誤っている】ものはどれか。",
+  "options": [
+    "小学校外国語科で扱う語数は、600〜700語程度とされている。",
+    "文構造については、単文を中心に扱い、代名詞や動名詞、過去形なども身近で簡単な表現の範囲で音声を中心に慣れ親しむ。",
+    "中学年（外国語活動）では、文字は音声を補助する役割として扱い、大文字・小文字の活字体の識別までを扱う。",
+    "小学校外国語科では、600〜700語すべてのつづりを正確に書けるようにすることが到達目標とされている。"
+  ],
+  "answer": 3,
+  "explanation": "600〜700語程度は「音声を中心に慣れ親しむ語数」であり、すべてを正確に書けるようにすることは求められていません（書くことは例を参考に書き写す段階が基本）。"
+},
+{
+  "id": "q_mus_t01",
+  "subject": "music",
+  "category": "trap",
+  "badge": "ひっかけ○×・音楽 要素の2区分",
+  "question": "小学校学習指導要領（音楽）第3の2(8)に示す「音楽を形づくっている要素」のうち、「ア 音楽を特徴付けている要素」と「イ 音楽の仕組み」の組合せとして、【誤っている】ものはどれか。",
+  "options": [
+    "「音色」「リズム」「速度」「旋律」「強弱」はいずれも「ア 音楽を特徴付けている要素」に含まれる。",
+    "「反復」「問いと答え」「変化」「音楽の縦と横との関係」はいずれも「イ 音楽の仕組み」に含まれる。",
+    "「拍の流れ」「フレーズ」「音の重なり」「和声の響き」はいずれも「ア 音楽を特徴付けている要素」に含まれる。",
+    "「音の重なり」や「和声の響き」は「イ 音楽の仕組み」に含まれ、「拍の流れ」は「ア 音楽を特徴付けている要素」に含まれる。"
+  ],
+  "answer": 2,
+  "explanation": "「ア 音楽を特徴付けている要素」＝音色・リズム・速度・旋律・強弱・拍の流れ・フレーズなど。「イ 音楽の仕組み」＝反復・問いと答え・変化・音楽の縦と横との関係（音の重なり、和声の響き等）。選択肢3は「音の重なり・和声の響き」をアに混ぜた定番のひっかけです。"
+},
+{
+  "id": "q_mus_t02",
+  "subject": "music",
+  "category": "trap",
+  "badge": "ひっかけ○×・音楽 学年系統",
+  "question": "小学校学習指導要領（音楽）「A 表現」(1)歌唱・(2)器楽および「第3 内容の取扱い」の学年系統に関する記述として、【誤っている】ものはどれか。",
+  "options": [
+    "第1・2学年では、鍵盤ハーモニカや身近な打楽器などを用い、リズムや旋律を演奏する。",
+    "第3・4学年では、リコーダーの学習が始まり、音色に気を付けて旋律を演奏する。",
+    "第5・6学年では、合唱や合奏において、各声部の音や全体の響きを聴き合って表現を工夫する。",
+    "第1・2学年から、ハ長調・イ短調に加えて変ロ長調・ト短調の和音の響きを感じ取り、移調奏を行うことが規定されている。"
+  ],
+  "answer": 3,
+  "explanation": "和音（Ⅰ・Ⅳ・Ⅴなど）や調の響きは中学年以降に段階的に扱い、低学年から変ロ長調・ト短調の移調奏を求める規定はありません。"
+},
+{
+  "id": "q_mus_t03",
+  "subject": "music",
+  "category": "trap",
+  "badge": "ひっかけ○×・音楽 指導の配慮",
+  "question": "小学校学習指導要領（音楽）第3「指導計画の作成と内容の取扱い」の記述として、【誤っている】ものはどれか。",
+  "options": [
+    "相対的な音程感覚を育てるために、適宜、移動ド唱法を用いること。",
+    "国歌「君が代」は、いずれの学年においても歌えるよう指導すること。",
+    "歌唱の指導では、頭声的発声や自然な呼吸など、発声の基礎を段階的に指導すること。",
+    "音楽づくりの活動では、最初から五線譜による正確な記譜を必須とし、図形楽譜や簡単な記号による記録は用いないこと。"
+  ],
+  "answer": 3,
+  "explanation": "音楽づくりでは、必要に応じて簡単な記号や図形などを用いて記録・共有することが示されており、最初から五線譜記譜を必須とするのは誤りです。"
+},
+{
+  "id": "q_math_t01",
+  "subject": "math",
+  "category": "trap",
+  "badge": "ひっかけ○×・算数 推論の3種類",
+  "question": "『小学校学習指導要領解説 算数編』に示された「帰納的な考え」「類推的な考え」「演繹的な考え」の説明として、【誤っている（用語が入れ替わっている）】ものはどれか。",
+  "options": [
+    "帰納的な考え：いくつかの具体的な事例から共通の性質や法則を見いだす考え方。",
+    "類推的な考え：既習の事柄との類似性に着目し、新しい場面でも同様のことが成り立つのではないかと推測する考え方。",
+    "演繹的な考え：すでに正しいと認められている事柄を基にして、筋道を立てて論理的に結論を導き出す考え方。",
+    "演繹的な考え：具体的な数を3〜4個当てはめて確かめることで、すべての数で成り立つと推測する考え方。"
+  ],
+  "answer": 3,
+  "explanation": "具体例をいくつか調べて共通性を見いだすのは「帰納的な考え」です。「演繹的な考え」は既知の前提・定義から論理的に導く考え方です。"
+},
+{
+  "id": "q_math_t02",
+  "subject": "math",
+  "category": "trap",
+  "badge": "ひっかけ○×・R7算数 問5観点",
+  "question": "繰り上がりのある加法・繰り下がりのある減法の計算方法とその名称の組合せとして、【誤っている】ものはどれか。",
+  "options": [
+    "8＋5 で、5を2と3に分け、(8＋2)＋3＝13 と計算する方法 ➔ 加数分解",
+    "8＋5 で、8を3と5に分け、3＋(5＋5)＝13 と計算する方法 ➔ 被加数分解",
+    "13−8 で、13を10と3に分け、(10−8)＋3＝5 と計算する方法 ➔ 減加法",
+    "13−8 で、8を3と5に分け、(13−3)−5＝5 と計算する方法 ➔ 減加法"
+  ],
+  "answer": 3,
+  "explanation": "引く数（8）を3と5に分けて2回引く（13−3−5）方法は「減々法」です。10から引いて残りを足す（10−8＋3）のが「減加法」です。"
+},
+{
+  "id": "q_math_t03",
+  "subject": "math",
+  "category": "trap",
+  "badge": "ひっかけ○×・算数 PPDAC＆学年移行",
+  "question": "『小学校学習指導要領解説 算数編』における「D データの活用」および平成29年改訂の学年移行に関する記述として、【誤っている】ものはどれか。",
+  "options": [
+    "統計的な問題解決のプロセス（PPDAC）は、問題（Problem）➔ 計画（Plan）➔ データ（Data）➔ 分析（Analysis）➔ 結論（Conclusion）の5段階である。",
+    "平成29年改訂により、「メートル法の単位の仕組み」は第6学年から第4学年へ移行された。",
+    "平成29年改訂により、「代表値（平均値・中央値・最頻値）」は中学校第1学年から小学校第6学年へ移行された。",
+    "平成29年改訂により、「速さ」は第6学年から第5学年へ移行された。"
+  ],
+  "answer": 1,
+  "explanation": "「メートル法の単位の仕組み」は第6学年に位置付けられており、第4学年への移行ではありません（第6→第5へ移行されたのは「速さ」「単位量当たりの大きさ」、中1→小6へ移行されたのは「代表値・ドットプロット」など）。"
+}
 ];
 
 const DB_NAME = "ElemCertSystematicStudyDB";
@@ -4507,7 +4998,17 @@ const appState = {
   activeStepId: "all",
   showOnlyUnmastered: false,
   adaptiveFocusEnabled: true,
+  progressiveClozeEnabled: true,
+  practicalPassEnabled: true,
+  examPriorityFilter: "all",
+  quizCategoryFilter: "all",
   burySiblingsEnabled: true,
+  dueQuizSessionActive: false,
+  dueQuizQueue: [],
+  dueQuizIndex: 0,
+  dueQuizAnswered: false,
+  dueQuizSelectedOpt: null,
+  testCardStageOpenBlanks: {},
   quizFilter: "all",
   quizIndex: 0,
   quizAnswered: false,
@@ -4635,97 +5136,169 @@ function getCardRecord(cardId, subjectKey, title) {
   return appState.spacedCards[cardId];
 }
 
+/* =========================================================
+ * FSRS（Free Spaced Repetition Scheduler / DSR 3成分モデル）
+ * D: 難易度(1〜10・平均回帰あり) / S: 安定性(日・R=80%までの日数)
+ * R: 想起確率 R(t,S) = (1 + 0.5625*(t/S))^(-0.5)
+ * ※ 既存の efactor / interval / repetition も同期更新し後方互換を維持
+ * ========================================================= */
+const FSRS_W = {
+  initS: { 1: 0.5, 2: 1.5, 3: 3.0, 4: 6.0 },
+  initD: { 1: 7.2, 2: 6.2, 3: 5.0, 4: 3.5 },
+  meanReversion: 0.15,
+  targetD: 5.0,
+  hardPenalty: 0.72,
+  easyBonus: 1.35,
+  maxInterval: 365
+};
+
+function clampVal(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function efToFsrsD(ef) {
+  const e = clampVal(Number(ef || 2.5), 1.3, 3.0);
+  return clampVal(Math.round((5.0 + (2.5 - e) * 3.15) * 100) / 100, 1.0, 10.0);
+}
+
+function fsrsDToEf(d) {
+  const dv = clampVal(Number(d || 5.0), 1.0, 10.0);
+  return clampVal(Math.round((2.5 - (dv - 5.0) / 3.15) * 100) / 100, 1.3, 3.0);
+}
+
+function ensureFsrsParams(card) {
+  if (typeof card.fsrsD !== "number" || isNaN(card.fsrsD)) {
+    card.fsrsD = efToFsrsD(card.efactor || 2.5);
+  }
+  if (typeof card.fsrsS !== "number" || isNaN(card.fsrsS)) {
+    card.fsrsS = Number(card.interval || 0) > 0 ? Number(card.interval) : 0;
+  }
+}
+
 function calculateSchedule(card, grade, todayStr, applyFuzz = false) {
+  ensureFsrsParams(card);
   const prevRep = Number(card.repetition || 0);
   const prevInterval = Number(card.interval || 0);
-  const prevEF = Number(card.efactor || 2.5);
+  const prevD = clampVal(Number(card.fsrsD || 5.0), 1.0, 10.0);
+  const prevS = Math.max(0, Number(card.fsrsS || prevInterval || 0));
   const lapsedToday = Boolean(card.lapsedTodayDate && card.lapsedTodayDate === todayStr);
   const savedPreLapseIv = Number(card.preLapseInterval || 0);
 
-  let overdueDays = 0;
-  if (card.nextReviewDate && todayStr && card.nextReviewDate < todayStr) {
-    overdueDays = Math.max(0, diffDaysBetween(todayStr, card.nextReviewDate));
+  let elapsedDays = 0;
+  if (card.lastReviewedAt) {
+    const lastDateStr = getLocalDateString(new Date(card.lastReviewedAt));
+    elapsedDays = Math.max(0, diffDaysBetween(todayStr, lastDateStr));
+  } else if (card.nextReviewDate && prevS > 0) {
+    elapsedDays = Math.max(0, prevS - diffDaysBetween(card.nextReviewDate, todayStr));
   }
 
-  let newRep = prevRep;
-  let newInterval = 0;
-  let newEF = prevEF;
+  const highAcc = (typeof card.lastBlankAccuracy === "number" && card.lastBlankAccuracy >= 0.85);
+  let nextLapsedHighAcc = Boolean(card.lapsedHighAcc);
   let nextPreLapseIv = savedPreLapseIv;
   let nextLapsedTodayDate = card.lapsedTodayDate || null;
 
-  if (grade === 1) {
-    newEF = Math.max(1.3, prevEF - 0.20);
-    // ★① 長期定着カード（間隔10日以上）が✕になった場合、元の間隔を記憶して完全ゼロ落ちを防ぐ
-    if (prevInterval >= 10) {
-      nextPreLapseIv = prevInterval;
+  let newD = prevD;
+  let newS = prevS;
+  let newRep = prevRep;
+  let newInterval = 0;
+
+  const rNow = (prevS > 0)
+    ? Math.pow(1 + 0.5625 * (elapsedDays / Math.max(0.8, prevS)), -0.5)
+    : 0.80;
+
+  if (prevRep === 0 && prevS === 0 && !lapsedToday) {
+    newD = FSRS_W.initD[grade] || 5.0;
+    newS = FSRS_W.initS[grade] || 3.0;
+    if (grade === 1) {
+      nextLapsedTodayDate = todayStr;
+      newRep = 0;
+      newInterval = 0;
+    } else {
+      newRep = 1;
+      newInterval = Math.max(1, Math.round(newS));
+    }
+  } else if (grade === 1) {
+    if (!lapsedToday) {
+      const dDelta = (highAcc && prevS >= 2) ? 0.45 : 0.90;
+      newD = clampVal(prevD + dDelta, 1.0, 10.0);
+      if (highAcc && prevS >= 2) {
+        nextPreLapseIv = Math.max(2, Math.round(prevS));
+        nextLapsedHighAcc = true;
+      } else if (prevS >= 6) {
+        nextPreLapseIv = Math.max(2, Math.round(prevS));
+      }
+      const retainRatio = highAcc ? 0.50 : 0.25;
+      newS = Math.max(0.5, Math.round(prevS * retainRatio * 10) / 10);
     }
     nextLapsedTodayDate = todayStr;
-    newRep = 0;
+    newRep = (highAcc && prevRep >= 2) ? Math.max(1, prevRep - 1) : 0;
     newInterval = 0;
   } else if (lapsedToday) {
-    // ★② 当日1度でも「✕ もう一度」を経由したカードの再テスト合格時：
-    // 数分前に見た直後のため「3日後・4日後」への水増しを防ぎ、基本は「明日(1日後)」に全黒塗りで再確認させる。
-    // ただし元々長期定着していたカード（savedPreLapseIv >= 10）は前回の25%〜30%（最低2日）へ部分リカバリーさせる。
-    if (grade === 2) newEF = Math.max(1.3, prevEF - 0.10);
-    else if (grade === 4) newEF = Math.min(3.0, prevEF + 0.05);
+    if (grade === 2) newD = clampVal(prevD + 0.25, 1.0, 10.0);
+    else if (grade === 4) newD = clampVal(prevD - 0.30, 1.0, 10.0);
 
-    if (savedPreLapseIv >= 10) {
-      const ratio = (grade === 2) ? 0.20 : ((grade === 3) ? 0.25 : 0.30);
-      newInterval = Math.max(2, Math.round(savedPreLapseIv * ratio));
+    if (nextLapsedHighAcc && savedPreLapseIv >= 2) {
+      const ratio = (grade === 2) ? 0.35 : ((grade === 3) ? 0.50 : 0.65);
+      newS = Math.max(2, Math.round(savedPreLapseIv * ratio));
+      newRep = Math.max(1, prevRep);
+    } else if (savedPreLapseIv >= 6) {
+      const ratio = (grade === 2) ? 0.22 : ((grade === 3) ? 0.30 : 0.40);
+      newS = Math.max(2, Math.round(savedPreLapseIv * ratio));
+      newRep = 1;
     } else {
-      newInterval = 1; // 必ず明日（全黒塗り）でもう一度確認
+      newS = 1;
+      newRep = 1;
     }
-    newRep = 1;
+    newInterval = Math.max(1, Math.round(newS));
     nextPreLapseIv = 0;
-  } else if (grade === 2) {
-    newEF = Math.max(1.3, prevEF - 0.15);
-    if (prevRep === 0) newInterval = 1;
-    else if (prevRep === 1) newInterval = Math.max(3, prevInterval + 1);
-    else newInterval = Math.max(prevInterval + 1, Math.round(prevInterval * 1.2));
-    newRep = prevRep + 1;
-    nextPreLapseIv = 0;
-  } else if (grade === 3) {
-    newEF = prevEF;
-    if (prevRep === 0) newInterval = 3;
-    else if (prevRep === 1) {
-      const baseGood = 6;
-      newInterval = overdueDays > 0 ? Math.max(baseGood, Math.round((prevInterval + overdueDays * 0.5) * newEF)) : baseGood;
-    } else {
-      newInterval = Math.max(prevInterval + 1, Math.round((prevInterval + overdueDays * 0.5) * newEF));
-    }
-    newRep = prevRep + 1;
-    nextPreLapseIv = 0;
+    nextLapsedHighAcc = false;
   } else {
-    newEF = Math.min(3.0, prevEF + 0.15);
-    if (prevRep === 0) newInterval = 4;
-    else if (prevRep === 1) {
-      const baseEasy = 10;
-      newInterval = overdueDays > 0 ? Math.max(baseEasy, Math.round((prevInterval + overdueDays) * newEF * 1.3)) : baseEasy;
-    } else {
-      newInterval = Math.max(prevInterval + 2, Math.round((prevInterval + overdueDays) * newEF * 1.3));
-    }
+    const deltaD = (grade === 2) ? 0.55 : ((grade === 3) ? -0.15 : -0.75);
+    const updatedD = prevD + deltaD;
+    newD = clampVal(
+      FSRS_W.meanReversion * FSRS_W.targetD + (1 - FSRS_W.meanReversion) * updatedD,
+      1.0,
+      10.0
+    );
+
+    const baseS = Math.max(1.0, prevS);
+    const dFactor = Math.max(1.05, 11 - newD);
+    const sDecay = Math.pow(baseS, -0.18);
+    const rBoost = Math.exp(1.25 * (1 - clampVal(rNow, 0.2, 0.98))) - 1;
+    let inc = 1 + 0.55 * dFactor * sDecay * Math.max(0.18, rBoost);
+
+    if (grade === 2) inc = Math.max(1.15, inc * FSRS_W.hardPenalty);
+    else if (grade === 4) inc = inc * FSRS_W.easyBonus;
+
+    newS = Math.min(FSRS_W.maxInterval, Math.max(baseS + 1, baseS * inc));
+    newInterval = Math.max(1, Math.round(newS));
     newRep = prevRep + 1;
     nextPreLapseIv = 0;
+    nextLapsedHighAcc = false;
   }
 
-  newEF = Math.round(newEF * 100) / 100;
+  newD = Math.round(newD * 100) / 100;
+  newS = Math.round(newS * 10) / 10;
+  const newEF = fsrsDToEf(newD);
+
   if (applyFuzz && grade >= 2 && newInterval >= 3) {
     const fuzzRange = Math.min(7, Math.max(1, Math.round(newInterval * 0.10)));
     const fuzzOffset = Math.floor(Math.random() * (fuzzRange * 2 + 1)) - fuzzRange;
     newInterval = Math.max(2, newInterval + fuzzOffset);
   }
-  if (newInterval > 365) newInterval = 365;
+  if (newInterval > FSRS_W.maxInterval) newInterval = FSRS_W.maxInterval;
 
   const nextDate = (grade === 1) ? todayStr : addDaysToDateString(todayStr, newInterval);
   return {
     repetition: newRep,
     interval: newInterval,
     efactor: newEF,
+    fsrsD: newD,
+    fsrsS: newS,
     nextReviewDate: nextDate,
     lastScore: grade,
     lastReviewedAt: new Date().toISOString(),
     preLapseInterval: nextPreLapseIv,
-    lapsedTodayDate: nextLapsedTodayDate
+    lapsedTodayDate: nextLapsedTodayDate,
+    lapsedHighAcc: nextLapsedHighAcc
   };
 }
 
@@ -4795,57 +5368,67 @@ function renderCardMiniCurveHtml(cardId) {
   const firstDate = card.firstLearnedDate || (history.length > 0 ? history[0].date : todayStr);
   const totalStudyDays = Math.max(0, diffDaysBetween(todayStr, firstDate));
 
-  // 各復習イベントを累積日オフセットに変換し、過去のノコギリ波＋現在地＋今後の予測曲線を1本の連続軸で描く
-  // 予定より記憶率が下回った場合（次イベントの始点が直前予測終点より低い場合）は、垂直降下させず前回テスト時からの傾き(S)を事後補正する
+  // 各復習イベントを実日付ベース（同日再テストは1日単位に集約）でセグメント化し、架空の0.5日減衰やX軸水増しをなくす
+  // 予定より記憶率が下回った場合は、垂直降下させず前回テスト時からの傾き(S)を事後補正する
   const calcRawPowerR = (dt, sVal) => Math.pow(1 + POWER_ALPHA * (Math.max(0, dt) / Math.max(0.01, sVal)), -POWER_DECAY);
-  const segments = [];
-  let cursorDay = 0;
+  const calcLapsePeak = (item) => 0.35 + (typeof item.blankAccuracy === "number" ? item.blankAccuracy : 0.4) * 0.33;
 
-  if (history.length > 0) {
-    for (let i = 0; i < history.length; i++) {
-      const hItem = history[i];
-      const nextH = history[i + 1];
-      let spanDays = 0;
-      if (nextH) {
-        spanDays = Math.max(0.5, diffDaysBetween(nextH.date, hItem.date));
-      } else {
-        spanDays = Math.max(0, diffDaysBetween(todayStr, hItem.date));
-      }
-      let segS = (hItem.grade === 1 || !hItem.interval) ? 0.5 : Math.max(1.0, Number(hItem.interval));
-      const startPeak = (hItem.grade === 1)
-        ? (0.35 + (typeof hItem.blankAccuracy === "number" ? hItem.blankAccuracy : 0.4) * 0.33)
-        : 1.0;
-
-      segments.push({
-        startDay: cursorDay,
-        endDay: cursorDay + spanDays,
-        s: segS,
-        startPeak: startPeak,
-        grade: hItem.grade,
-        adjusted: false
-      });
-      cursorDay += spanDays;
+  const dayGroups = [];
+  history.forEach((hItem) => {
+    if (!hItem || !hItem.date) return;
+    const prevG = dayGroups[dayGroups.length - 1];
+    if (prevG && prevG.date === hItem.date) {
+      prevG.items.push(hItem);
+    } else {
+      dayGroups.push({ date: hItem.date, items: [hItem] });
     }
+  });
 
-    // 事後補正パス：次セグメントの開始保持率が直前セグメントの予測終点を下回る場合、直前区間の安定性Sを逆算して滑らかにつなぐ
-    for (let i = 0; i < segments.length - 1; i++) {
-      const seg = segments[i];
-      const nextSeg = segments[i + 1];
-      const span = seg.endDay - seg.startDay;
-      if (span <= 0) continue;
-      const predEnd = seg.startPeak * calcPowerLawRetention(span, seg.s);
-      if (nextSeg.startPeak < predEnd - 0.001 && nextSeg.startPeak > 0.01 && seg.startPeak > nextSeg.startPeak) {
-        const ratio = seg.startPeak / nextSeg.startPeak;
-        const denom = Math.pow(ratio, 1 / POWER_DECAY) - 1;
-        if (denom > 0) {
-          seg.s = Math.max(0.01, (POWER_ALPHA * span) / denom);
-          seg.adjusted = true;
-        }
+  const segments = [];
+  const baseFirstDate = dayGroups.length > 0 ? dayGroups[0].date : firstDate;
+  for (let i = 0; i < dayGroups.length; i++) {
+    const g = dayGroups[i];
+    const nextG = dayGroups[i + 1];
+    const firstEv = g.items[0];
+    const lastEv = g.items[g.items.length - 1];
+    const startDay = Math.max(0, diffDaysBetween(g.date, baseFirstDate));
+    const endDay = nextG
+      ? Math.max(startDay, diffDaysBetween(nextG.date, baseFirstDate))
+      : Math.max(startDay, diffDaysBetween(todayStr, baseFirstDate));
+    const segS = (lastEv.grade === 1 || !lastEv.interval) ? 0.5 : Math.max(1.0, Number(lastEv.interval));
+    const startPeak = (lastEv.grade === 1) ? calcLapsePeak(lastEv) : 1.0;
+    const arrivalPeak = (firstEv.grade === 1) ? calcLapsePeak(firstEv) : null;
+
+    segments.push({
+      startDay,
+      endDay,
+      s: segS,
+      startPeak,
+      arrivalPeak,
+      grade: lastEv.grade,
+      adjusted: false
+    });
+  }
+
+  // 事後補正パス：次の日の最初の結果が✕（arrivalPeakあり）で予測終点を下回る場合、直前区間の安定性Sを逆算して滑らかに着地させる
+  for (let i = 0; i < segments.length - 1; i++) {
+    const seg = segments[i];
+    const nextSeg = segments[i + 1];
+    const span = seg.endDay - seg.startDay;
+    if (span <= 0) continue;
+    const targetR = (nextSeg.arrivalPeak !== null) ? nextSeg.arrivalPeak : nextSeg.startPeak;
+    const predEnd = seg.startPeak * calcPowerLawRetention(span, seg.s);
+    if (targetR < predEnd - 0.001 && targetR > 0.01 && seg.startPeak > targetR) {
+      const ratio = seg.startPeak / targetR;
+      const denom = Math.pow(ratio, 1 / POWER_DECAY) - 1;
+      if (denom > 0) {
+        seg.s = Math.max(0.01, (POWER_ALPHA * span) / denom);
+        seg.adjusted = true;
       }
     }
   }
 
-  const currentCumulativeDay = cursorDay;
+  const currentCumulativeDay = segments.length > 0 ? segments[segments.length - 1].endDay : 0;
   // 今後の減衰予測スパン（✕再テスト待ちなら今後3日間、通常なら予定間隔Sの1.4倍以上）
   const futureSpan = info.isLapsed ? 3 : Math.max(4, Math.round(info.s * 1.4));
   const totalHorizon = Math.max(7, Math.min(180, Math.ceil(currentCumulativeDay + futureSpan)));
@@ -4883,7 +5466,6 @@ function renderCardMiniCurveHtml(cardId) {
 
   // 2. 現在地から今後の減衰曲線（放置した場合の予測）
   const futurePts = [];
-  const curPeak = info.isLapsed ? rNow : 1.0;
   const curBaseDay = currentCumulativeDay - info.elapsed;
   const futureSteps = 35;
   for (let i = 0; i <= futureSteps; i++) {
@@ -4899,7 +5481,7 @@ function renderCardMiniCurveHtml(cardId) {
 
   // 3. もし今回のテストで「◯ 普通(grade=3)」で合格した場合に伸びる回復曲線（緑破線）
   const nextGoodSim = calculateSchedule(card, 3, todayStr);
-  const boostedS = Math.max(3, Number(nextGoodSim.interval || 3));
+  const boostedS = Math.max(1, Number(nextGoodSim.interval || 1));
   const boostPts = [];
   for (let i = 0; i <= futureSteps; i++) {
     const dt = (i / futureSteps) * (totalHorizon - currentCumulativeDay);
@@ -5012,6 +5594,192 @@ function getDueCards(todayStr, subjectFilter) {
   });
 }
 
+const PROGRESSIVE_CHUNK_SIZE = 8;
+const RETEST_COOLDOWN_MINUTES = 10;
+
+function isBlankLeech(bStat) {
+  if (!bStat) return false;
+  const w = Number(bStat.wrong || 0);
+  const c = Number(bStat.correct || 0);
+  if (w < 4) return false;
+  return (c === 0) || (w / Math.max(1, w + c) >= 0.40);
+}
+
+function getCardLeechBlanks(cardId) {
+  const c = appState.spacedCards[cardId];
+  if (!c || !c.blankStats) return [];
+  const bids = CARD_BLANKS_MAP[cardId] || [];
+  const leeches = [];
+  bids.forEach((bid) => {
+    const st = c.blankStats[bid];
+    if (isBlankLeech(st)) {
+      leeches.push({
+        blankId: bid,
+        seqNum: BLANK_SEQ_MAP[bid] || bid,
+        wrong: st.wrong || 0,
+        correct: st.correct || 0
+      });
+    }
+  });
+  return leeches;
+}
+
+function getCardClozeStageInfo(cardId) {
+  const bids = CARD_BLANKS_MAP[cardId] || [];
+  const totalBlanks = bids.length;
+  const c = appState.spacedCards[cardId];
+  if (!appState.progressiveClozeEnabled || totalBlanks <= PROGRESSIVE_CHUNK_SIZE || !c) {
+    return { active: false, stage: 1, totalStages: 1, limitCount: totalBlanks, totalBlanks };
+  }
+  if (c.status === "mastered") {
+    return { active: false, stage: 1, totalStages: 1, limitCount: totalBlanks, totalBlanks };
+  }
+  const hasPinpoint = Boolean(c.pinpointPassedBlanks && Object.keys(c.pinpointPassedBlanks).length > 0);
+  if (hasPinpoint) {
+    return { active: false, stage: 1, totalStages: 1, limitCount: totalBlanks, totalBlanks };
+  }
+  const totalStages = Math.ceil(totalBlanks / PROGRESSIVE_CHUNK_SIZE);
+  const stage = clampVal(Number(c.clozeStage || 1), 1, totalStages);
+  if (stage >= totalStages) {
+    return { active: false, stage: totalStages, totalStages, limitCount: totalBlanks, totalBlanks };
+  }
+  return {
+    active: true,
+    stage,
+    totalStages,
+    limitCount: Math.min(totalBlanks, stage * PROGRESSIVE_CHUNK_SIZE),
+    totalBlanks
+  };
+}
+
+function getRetestCooldownRemainingMin(card, todayStr) {
+  if (!card || card.lastScore !== 1 || !card.lastReviewedAt) return 0;
+  const lastDate = getLocalDateString(new Date(card.lastReviewedAt));
+  if (lastDate !== todayStr) return 0;
+  const elapsedMin = (Date.now() - new Date(card.lastReviewedAt).getTime()) / 60000;
+  if (elapsedMin >= RETEST_COOLDOWN_MINUTES) return 0;
+  return Math.max(1, Math.ceil(RETEST_COOLDOWN_MINUTES - elapsedMin));
+}
+
+function getDueQuizzes(todayStr, subjectFilter) {
+  const startedSubjects = new Set();
+  Object.values(appState.spacedCards).forEach((c) => {
+    if (c && (c.status === "learning" || c.status === "mastered" || (c.reviewHistory && c.reviewHistory.length > 0))) {
+      startedSubjects.add(c.subject);
+    }
+  });
+  const due = [];
+  const freshRecommended = [];
+  QUIZ_DATA.forEach((q) => {
+    if (subjectFilter && subjectFilter !== "all" && q.subject !== subjectFilter) return;
+    const st = appState.quizStats[q.id];
+    if (st && st.nextReviewDate) {
+      if (st.nextReviewDate <= todayStr) due.push(q);
+    } else if (!st && (startedSubjects.size === 0 || startedSubjects.has(q.subject))) {
+      freshRecommended.push(q);
+    }
+  });
+  return due.concat(freshRecommended.slice(0, 5));
+}
+
+function updateQuizSrsStat(qId, isCorrect, todayStr) {
+  const prev = appState.quizStats[qId] || { correct: 0, wrong: 0, lastCorrect: false, interval: 0 };
+  if (isCorrect) {
+    prev.correct = (prev.correct || 0) + 1;
+    prev.lastCorrect = true;
+    const prevIv = Number(prev.interval || 0);
+    prev.interval = prevIv === 0 ? 3 : (prevIv < 7 ? 7 : Math.min(60, Math.round(prevIv * 2.2)));
+  } else {
+    prev.wrong = (prev.wrong || 0) + 1;
+    prev.lastCorrect = false;
+    prev.interval = 1;
+  }
+  prev.nextReviewDate = addDaysToDateString(todayStr, prev.interval);
+  prev.lastReviewedAt = new Date().toISOString();
+  appState.quizStats[qId] = prev;
+}
+
+function rescueStuckEfCards() {
+  let count = 0;
+  Object.values(appState.spacedCards).forEach((c) => {
+    if (!c) return;
+    const ef = Number(c.efactor || 2.5);
+    const hasHist = Array.isArray(c.reviewHistory) && c.reviewHistory.length > 0;
+    if (hasHist && ef <= 1.55) {
+      let targetEf = 1.90;
+      if (c.status === "mastered") targetEf = 2.15;
+      else if (typeof c.lastBlankAccuracy === "number" && c.lastBlankAccuracy < 0.5) targetEf = 1.75;
+      c.efactor = targetEf;
+      c.fsrsD = efToFsrsD(targetEf);
+      c.fsrsS = Math.max(1, Number(c.interval || 1));
+      count++;
+    } else {
+      ensureFsrsParams(c);
+    }
+  });
+  return count;
+}
+
+function renderLeechBannerHtml(cardId) {
+  const leeches = getCardLeechBlanks(cardId);
+  if (leeches.length === 0) return "";
+  const nums = leeches.slice(0, 6).map((l) => `#${l.seqNum}`).join("・") + (leeches.length > 6 ? ` ほか${leeches.length - 6}箇所` : "");
+  const hasNote = Boolean(appState.userNotes && String(appState.userNotes[cardId] || "").trim());
+  const msg = hasNote
+    ? `⚠️ 定着しにくい空欄（${nums}）があります。書いたメモを確認して意味づけを強化しましょう。`
+    : `⚠️ 定着しにくい空欄（${nums}）があります。丸暗記ではなくメモに語呂合わせ・対比を書くと定着します。`;
+  const btnText = hasNote ? "📖 自分のメモを確認" : "✏️ メモに覚え方を書く";
+  return `
+    <div class="leech-banner">
+      <span>${msg}</span>
+      <button type="button" class="leech-memo-btn" data-leech-open-note="${cardId}">${btnText}</button>
+    </div>
+  `;
+}
+
+function getCardExamPriority(item) {
+  const b = String((item && item.examBadge) || "");
+  if (b.includes("R7")) return "r7";
+  if (b.includes("出題")) return "past";
+  return "base";
+}
+
+function getLiveTestAccuracy(cardId) {
+  const bids = CARD_BLANKS_MAP[cardId] || [];
+  let tested = 0;
+  let openCnt = 0;
+  bids.forEach((bid) => {
+    const isStageOpen = Boolean(appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[bid]);
+    if (isStageOpen) return;
+    tested++;
+    if (appState.testCardBlanks && appState.testCardBlanks[bid]) openCnt++;
+  });
+  return { tested, openCnt, wrongCnt: tested - openCnt, acc: tested > 0 ? openCnt / tested : 1.0 };
+}
+
+function renderPracticalPassBannerHtml(cardId) {
+  if (!appState.practicalPassEnabled) return `<div class="practical-pass-slot" data-practical-slot="${cardId}"></div>`;
+  const st = getLiveTestAccuracy(cardId);
+  if (st.tested >= 4 && st.acc >= 0.85 && st.wrongCnt > 0) {
+    const pct = Math.round(st.acc * 100);
+    return `
+      <div class="practical-pass-slot" data-practical-slot="${cardId}">
+        <div class="practical-pass-banner">
+          <span>🎯 実践クリア基準（85%以上）達成！（${st.openCnt}/${st.tested}＝${pct}%）このまま「◯ 普通」で間隔を伸ばし、残り${st.wrongCnt}箇所だけ次回ピンポイント復習できます。</span>
+        </div>
+      </div>
+    `;
+  }
+  return `<div class="practical-pass-slot" data-practical-slot="${cardId}"></div>`;
+}
+
+function refreshPracticalPassSlot(cardId) {
+  const slot = document.querySelector(`.practical-pass-slot[data-practical-slot="${cardId}"]`);
+  if (slot) {
+    slot.outerHTML = renderPracticalPassBannerHtml(cardId);
+  }
+}
+
 /* =========================================================
  * IndexedDB ＆ localStorage 保存
  * ========================================================= */
@@ -5049,6 +5817,10 @@ function getPersistPayload() {
     activeStepId: appState.activeStepId,
     showOnlyUnmastered: appState.showOnlyUnmastered,
     adaptiveFocusEnabled: appState.adaptiveFocusEnabled,
+    progressiveClozeEnabled: appState.progressiveClozeEnabled,
+    practicalPassEnabled: appState.practicalPassEnabled,
+    examPriorityFilter: appState.examPriorityFilter,
+    quizCategoryFilter: appState.quizCategoryFilter,
     burySiblingsEnabled: appState.burySiblingsEnabled,
     quizFilter: appState.quizFilter,
     blanks: appState.blanks,
@@ -5107,6 +5879,10 @@ async function loadStateFromDB() {
     if (loaded.activeStepId) appState.activeStepId = loaded.activeStepId;
     if (typeof loaded.showOnlyUnmastered === "boolean") appState.showOnlyUnmastered = loaded.showOnlyUnmastered;
     if (typeof loaded.adaptiveFocusEnabled === "boolean") appState.adaptiveFocusEnabled = loaded.adaptiveFocusEnabled;
+    if (typeof loaded.progressiveClozeEnabled === "boolean") appState.progressiveClozeEnabled = loaded.progressiveClozeEnabled;
+    if (typeof loaded.practicalPassEnabled === "boolean") appState.practicalPassEnabled = loaded.practicalPassEnabled;
+    if (loaded.examPriorityFilter) appState.examPriorityFilter = loaded.examPriorityFilter;
+    if (loaded.quizCategoryFilter) appState.quizCategoryFilter = loaded.quizCategoryFilter;
     if (typeof loaded.burySiblingsEnabled === "boolean") appState.burySiblingsEnabled = loaded.burySiblingsEnabled;
     if (loaded.quizFilter) appState.quizFilter = loaded.quizFilter;
     if (loaded.blanks && typeof loaded.blanks === "object") appState.blanks = loaded.blanks;
@@ -5132,6 +5908,7 @@ async function loadStateFromDB() {
         if (appState.mastery[it.id] && rec.status === "unlearned") {
           rec.status = "mastered";
         }
+        ensureFsrsParams(rec);
       });
     });
   });
@@ -5279,16 +6056,29 @@ function isBlankAutoFocused(cardId, blankId) {
 function initTestCardBlanks(cardId) {
   appState.testCardBlanks = {};
   appState.testCardAutoBlanks = {};
+  appState.testCardStageOpenBlanks = {};
   const bids = CARD_BLANKS_MAP[cardId] || [];
+  const stageInfo = getCardClozeStageInfo(cardId);
   let autoCount = 0;
-  bids.forEach((bid) => {
+  let hiddenCount = 0;
+  bids.forEach((bid, idx) => {
+    const beyondStage = stageInfo.active && (idx >= stageInfo.limitCount);
+    if (beyondStage) {
+      appState.testCardBlanks[bid] = true;
+      appState.testCardAutoBlanks[bid] = false;
+      appState.testCardStageOpenBlanks[bid] = true;
+      return;
+    }
     const isAuto = isBlankAutoFocused(cardId, bid);
     appState.testCardBlanks[bid] = isAuto;
     appState.testCardAutoBlanks[bid] = isAuto;
+    appState.testCardStageOpenBlanks[bid] = false;
     if (isAuto) autoCount++;
+    else hiddenCount++;
   });
-  if (bids.length > 0 && autoCount === bids.length) {
-    bids.forEach((bid) => {
+  if (bids.length > 0 && hiddenCount === 0) {
+    bids.forEach((bid, idx) => {
+      if (stageInfo.active && idx >= stageInfo.limitCount) return;
       appState.testCardBlanks[bid] = false;
       appState.testCardAutoBlanks[bid] = false;
     });
@@ -5322,8 +6112,12 @@ function renderTextWithBlanks(rawText, activeTestCardId = null) {
       isRevealed = Boolean(appState.blanks[blankId]);
     }
 
-    const stateClass = isRevealed ? (isAutoOpen ? "is-auto-open" : "is-open") : "is-hidden";
-    return `<button type="button" class="blank-chip ${stateClass}" data-blank-id="${blankId}" ${isTesting ? `data-test-card-id="${activeTestCardId}"` : ""} aria-pressed="${isRevealed}"><span class="blank-num">${seqNum}</span><span class="blank-ans">${answerText}</span></button>`;
+    const isStageOpen = Boolean(isTesting && appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[blankId]);
+    const cRec = activeTestCardId ? appState.spacedCards[activeTestCardId] : null;
+    const isLeech = Boolean(cRec && cRec.blankStats && isBlankLeech(cRec.blankStats[blankId]));
+    const stateClass = isRevealed ? (isStageOpen ? "is-stage-open" : (isAutoOpen ? "is-auto-open" : "is-open")) : "is-hidden";
+    const leechClass = isLeech ? " is-leech" : "";
+    return `<button type="button" class="blank-chip ${stateClass}${leechClass}" data-blank-id="${blankId}" ${isTesting ? `data-test-card-id="${activeTestCardId}"` : ""} aria-pressed="${isRevealed}"><span class="blank-num">${isLeech ? "⚠" : ""}${seqNum}</span><span class="blank-ans">${answerText}</span></button>`;
   });
 }
 
@@ -5452,10 +6246,26 @@ function updateHeaderAndTabs() {
     const bulkControls = document.getElementById("bulkControls");
     const unmasteredBtn = document.getElementById("btnToggleUnmastered");
     const adaptiveBtn = document.getElementById("btnToggleAdaptiveFocus");
+    const progBtn = document.getElementById("btnToggleProgressiveCloze");
 
     if (adaptiveBtn) {
       adaptiveBtn.textContent = appState.adaptiveFocusEnabled ? "自動穴埋め調整: ON" : "自動穴埋め調整: OFF";
       adaptiveBtn.className = "ctrl-btn" + (appState.adaptiveFocusEnabled ? " active-filter" : "");
+    }
+    if (progBtn) {
+      progBtn.textContent = appState.progressiveClozeEnabled ? "段階クローズ: ON" : "段階クローズ: OFF";
+      progBtn.className = "ctrl-btn" + (appState.progressiveClozeEnabled ? " active-filter" : "");
+    }
+    const pracBtn = document.getElementById("btnTogglePracticalPass");
+    const prioBtn = document.getElementById("btnExamPriorityFilter");
+    if (pracBtn) {
+      pracBtn.textContent = appState.practicalPassEnabled ? "実践基準(85%): ON" : "実践基準(85%): OFF";
+      pracBtn.className = "ctrl-btn" + (appState.practicalPassEnabled ? " active-filter" : "");
+    }
+    if (prioBtn) {
+      const pMap = { all: "過去問優先: すべて", r7: "🔥 R7出題のみ", past: "★ 過去問出題のみ" };
+      prioBtn.textContent = pMap[appState.examPriorityFilter] || "過去問優先: すべて";
+      prioBtn.className = "ctrl-btn" + (appState.examPriorityFilter !== "all" ? " active-filter" : "");
     }
 
     if (appState.activeMode === "quiz") {
@@ -5465,12 +6275,18 @@ function updateHeaderAndTabs() {
       bulkControls.style.display = "flex";
       unmasteredBtn.style.display = "none";
       if (adaptiveBtn) adaptiveBtn.style.display = "none";
+      if (progBtn) progBtn.style.display = "none";
+      if (pracBtn) pracBtn.style.display = "none";
+      if (prioBtn) prioBtn.style.display = "none";
       stepNav.style.display = "none";
     } else {
       bulkControls.style.display = "flex";
       unmasteredBtn.style.display = "inline-block";
       unmasteredBtn.className = "ctrl-btn" + (appState.showOnlyUnmastered ? " active-filter" : "");
       if (adaptiveBtn) adaptiveBtn.style.display = "inline-block";
+      if (progBtn) progBtn.style.display = "inline-block";
+      if (pracBtn) pracBtn.style.display = "inline-block";
+      if (prioBtn) prioBtn.style.display = "inline-block";
       stepNav.style.display = "flex";
     }
   }
@@ -5501,7 +6317,7 @@ function renderGradeButtonsHtml(cardId, isDueSession = false) {
   const defs = [
     { g: 1, cls: "g1", main: "✕ もう一度", sub: "抜け・取り違えあり" },
     { g: 2, cls: "g2", main: "△ 難しい", sub: "時間はかかったが意味一致" },
-    { g: 3, cls: "g3", main: "◯ 普通", sub: "全空欄の意味・核が一致" },
+    { g: 3, cls: "g3", main: "◯ 普通", sub: appState.practicalPassEnabled ? "意味一致（85%以上で実践合格）" : "全空欄の意味・核が一致" },
     { g: 4, cls: "g4", main: "◎ 簡単", sub: "核となる語が即答できた" }
   ];
 
@@ -5545,9 +6361,14 @@ function renderStepsView(subj) {
     : subj.steps.filter((s) => s.stepId === appState.activeStepId);
 
   stepsToRender.forEach((st) => {
-    const items = appState.showOnlyUnmastered
+    let items = appState.showOnlyUnmastered
       ? st.items.filter((it) => getCardRecord(it.id, subj.id, it.title).status !== "mastered")
       : st.items;
+    if (appState.examPriorityFilter === "r7") {
+      items = items.filter((it) => getCardExamPriority(it) === "r7");
+    } else if (appState.examPriorityFilter === "past") {
+      items = items.filter((it) => { const p = getCardExamPriority(it); return p === "r7" || p === "past"; });
+    }
 
     if (items.length === 0) return;
 
@@ -5582,9 +6403,12 @@ function renderStepsView(subj) {
           <div class="card-header-stack">
             <div class="card-tags">
               <span class="source-tag ${srcClass}">${escapeHtml(it.sourceLabel)}</span>
+              ${getCardExamPriority(it) === "r7" ? `<span class="priority-r7-tag">🔥 R7出題</span>` : ""}
               ${it.examBadge ? `<span class="exam-badge">${escapeHtml(it.examBadge)}</span>` : ""}
               ${renderCardScheduleTag(it.id)}
               ${(c.pinpointPassedBlanks && Object.keys(c.pinpointPassedBlanks).length > 0) ? `<span class="pinpoint-tag">苦手ピンポイント</span>` : ""}
+              ${(() => { const st = getCardClozeStageInfo(it.id); return st.active ? `<span class="stage-tag">段階 ${st.stage}/${st.totalStages}（${st.limitCount}/${st.totalBlanks}個）</span>` : ""; })()}
+              ${(() => { const lc = getCardLeechBlanks(it.id); return lc.length > 0 ? `<span class="leech-tag">⚠️ 要工夫 ${lc.length}箇所</span>` : ""; })()}
             </div>
             <h3 class="card-title">${escapeHtml(it.title)}</h3>
             <div class="card-ctrl-bar">
@@ -5620,6 +6444,7 @@ function renderStepsView(subj) {
             </div>
           ` : ""}
 
+          ${isTesting ? renderLeechBannerHtml(it.id) : ""}
           <div class="clause-box ${subj.colorClass}-border">
             ${it.clauses.map((cl) => `<p>${renderTextWithBlanks(cl, isTesting ? it.id : null)}</p>`).join("")}
           </div>
@@ -5635,6 +6460,7 @@ function renderStepsView(subj) {
                   ※一言一句でなく<strong>核となる語・意味合い一致でOK</strong>（抜け・取り違えは<strong>黒塗りに戻して</strong>判定）
                 </span>
               </div>
+              ${renderPracticalPassBannerHtml(it.id)}
               ${renderGradeButtonsHtml(it.id, false)}
             </div>
           ` : ""}
@@ -5697,6 +6523,11 @@ function getFilteredQuizList() {
   if (SUBJECT_DATA[appState.activeSubject]) {
     list = list.filter((q) => q.subject === appState.activeSubject);
   }
+  if (appState.quizCategoryFilter === "yoryo") {
+    list = list.filter((q) => !q.category || q.category === "yoryo");
+  } else if (appState.quizCategoryFilter === "practice_trap") {
+    list = list.filter((q) => q.category === "practice" || q.category === "trap");
+  }
   if (appState.quizFilter === "unmastered") {
     list = list.filter((q) => {
       const st = appState.quizStats[q.id];
@@ -5754,10 +6585,14 @@ function renderQuizView() {
       <div class="quiz-header-bar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="step-badge ${SUBJECT_DATA[q.subject].colorClass}">問題 ${appState.quizIndex + 1} / ${list.length}</span>
-          <span class="exam-badge">${escapeHtml(q.source)}</span>
+          ${q.category === "practice" ? `<span class="quiz-cat-badge">授業実践</span>` : q.category === "trap" ? `<span class="quiz-cat-badge is-trap">ひっかけ○×</span>` : ""}
+          <span class="exam-badge">${escapeHtml(q.badge || q.source || "")}</span>
           <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">正解 ${st.correct}回 / 誤答 ${st.wrong}回</span>
         </div>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="ctrl-btn ${appState.quizCategoryFilter === "all" ? "active-filter" : ""}" data-quiz-cat="all">全種別</button>
+          <button type="button" class="ctrl-btn ${appState.quizCategoryFilter === "yoryo" ? "active-filter" : ""}" data-quiz-cat="yoryo">条文・解説</button>
+          <button type="button" class="ctrl-btn ${appState.quizCategoryFilter === "practice_trap" ? "active-filter" : ""}" data-quiz-cat="practice_trap">実践・ひっかけ</button>
           <button type="button" class="ctrl-btn ${appState.quizFilter === "all" ? "active-filter" : ""}" data-quiz-filter="all">全問題</button>
           <button type="button" class="ctrl-btn ${appState.quizFilter === "unmastered" ? "active-filter" : ""}" data-quiz-filter="unmastered">未正解のみ</button>
         </div>
@@ -6075,6 +6910,57 @@ function renderDueReviewView() {
   const near3Min = Math.min(...near3Counts);
   const hasNearSkew = near3Max >= 8 && (near3Max - near3Min) >= 4;
 
+  // 分散学習タブ内の「4択・正誤クイズ復習セッション」
+  if (appState.dueQuizSessionActive && appState.dueQuizQueue.length > 0) {
+    if (appState.dueQuizIndex >= appState.dueQuizQueue.length) appState.dueQuizIndex = 0;
+    const q = appState.dueQuizQueue[appState.dueQuizIndex];
+    const subjObj = SUBJECT_DATA[q.subject] || SUBJECT_DATA.music;
+    let optsHtml = "";
+    q.options.forEach((optText, idx) => {
+      let cls = "quiz-opt-btn";
+      if (appState.dueQuizAnswered) {
+        if (idx === q.answer) cls += " correct";
+        else if (idx === appState.dueQuizSelectedOpt) cls += " wrong";
+      }
+      optsHtml += `<button type="button" class="${cls}" data-due-quiz-opt="${idx}" ${appState.dueQuizAnswered ? "disabled" : ""}>${escapeHtml(optText)}</button>`;
+    });
+    let fbHtml = "";
+    if (appState.dueQuizAnswered) {
+      const ok = (appState.dueQuizSelectedOpt === q.answer);
+      const qSt = appState.quizStats[q.id] || {};
+      fbHtml = `
+        <div class="quiz-feedback">
+          <div style="font-weight:800;color:${ok ? "var(--success)" : "var(--danger)"};margin-bottom:6px;">
+            ${ok ? `✓ 正解！（次回復習: ${qSt.interval || 3}日後）` : "✕ 不正解（次回復習: 明日）"}
+          </div>
+          <div>${escapeHtml(q.explanation)}</div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+            ${appState.dueQuizIndex + 1 < appState.dueQuizQueue.length
+              ? `<button type="button" class="sr-start-btn" id="btnNextDueQuiz" style="padding:8px 18px;font-size:0.85rem;">次の問題へ ➔</button>`
+              : `<button type="button" class="sr-start-btn" id="btnExitDueQuiz" style="padding:8px 18px;font-size:0.85rem;">クイズ復習を完了する</button>`}
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:0.9rem;font-weight:800;">📝 4択・正誤クイズ復習（${appState.dueQuizIndex + 1} / ${appState.dueQuizQueue.length} 問）</div>
+        <button type="button" class="ctrl-btn" id="btnExitDueQuiz">← 復習トップへ戻る</button>
+      </div>
+      <div class="quiz-container">
+        <div class="quiz-header-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="step-badge ${subjObj.colorClass}">${subjObj.name}</span>
+            <span class="exam-badge">${escapeHtml(q.source)}</span>
+          </div>
+        </div>
+        <div class="quiz-question">${escapeHtml(q.question)}</div>
+        <div class="quiz-options">${optsHtml}</div>
+        ${fbHtml}
+      </div>
+    `;
+  }
+
   // まず5問チェックポイント画面
   if (appState.dueSessionActive && appState.dueBatchCheckpoint) {
     return `
@@ -6130,12 +7016,17 @@ function renderDueReviewView() {
             <div class="card-tags">
               <span class="step-badge ${targetSubj.colorClass}">${targetSubj.name}</span>
               <span class="source-tag ${srcClass}">${escapeHtml(targetItem.sourceLabel)}</span>
+              ${getCardExamPriority(targetItem) === "r7" ? `<span class="priority-r7-tag">🔥 R7出題</span>` : ""}
               ${targetItem.examBadge ? `<span class="exam-badge">${escapeHtml(targetItem.examBadge)}</span>` : ""}
               ${renderCardScheduleTag(targetItem.id)}
               ${(currentCard.pinpointPassedBlanks && Object.keys(currentCard.pinpointPassedBlanks).length > 0) ? `<span class="pinpoint-tag">苦手ピンポイント</span>` : ""}
+              ${(() => { const st = getCardClozeStageInfo(targetItem.id); return st.active ? `<span class="stage-tag">段階 ${st.stage}/${st.totalStages}（${st.limitCount}/${st.totalBlanks}個）</span>` : ""; })()}
+              ${(() => { const lc = getCardLeechBlanks(targetItem.id); return lc.length > 0 ? `<span class="leech-tag">⚠️ 要工夫 ${lc.length}箇所</span>` : ""; })()}
             </div>
             <h3 class="card-title">${escapeHtml(targetItem.title)}</h3>
           </div>
+          ${(() => { const cdMin = getRetestCooldownRemainingMin(currentCard, todayStr); return cdMin > 0 ? `<div class="cooldown-banner">⏱ 短期記憶の錯覚を防ぐため、再テストは10分以上あけるのが効果的です（あと約${cdMin}分・このまま再テストも可）</div>` : ""; })()}
+          ${renderLeechBannerHtml(targetItem.id)}
 
           <div class="test-guide-bar">
             <div class="test-step-flow">
@@ -6162,6 +7053,7 @@ function renderDueReviewView() {
                 ※一言一句でなく<strong>核となる語・意味合い一致でOK</strong>（抜け・取り違えは<strong>黒塗りに戻して</strong>判定）
               </span>
             </div>
+            ${renderPracticalPassBannerHtml(targetItem.id)}
             ${renderGradeButtonsHtml(targetItem.id, true)}
           </div>
 
@@ -6191,7 +7083,7 @@ function renderDueReviewView() {
 
   return `
     <div class="sr-hero-card">
-      <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:4px;">本日の分散学習スケジュール（SM-2）</div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:4px;">本日の分散学習スケジュール（FSRS）</div>
       <div class="sr-hero-count">${dueList.length}<span>件</span></div>
       <div style="display:flex;justify-content:center;gap:10px;font-size:0.8rem;color:var(--text-sub);margin-bottom:10px;">
         <span>本日予定：<strong>${todayExactCount}件</strong></span>
@@ -6249,6 +7141,10 @@ function renderDueReviewView() {
           </button>
         `}
       </div>
+      ${(() => {
+        const dq = getDueQuizzes(todayStr, appState.dueSubjectFilter);
+        return dq.length > 0 ? `<div class="sr-quiz-row"><button type="button" class="ctrl-btn active-filter" id="btnStartDueQuiz">📝 4択・正誤クイズ復習（${dq.length}問）</button></div>` : "";
+      })()}
     </div>
 
     <div class="sr-two-col-grid">
@@ -6286,7 +7182,8 @@ function renderDueReviewView() {
           <span class="next-due-tag">自動緑開示: ${appState.adaptiveFocusEnabled ? "ON（2連続正解）" : "OFF"}</span>
           <span class="next-due-tag">同STEP兄弟回避: ${appState.burySiblingsEnabled ? "ON" : "OFF"}</span>
           <span class="next-due-tag">間隔ゆらぎ: ON（±10%）</span>
-          <span class="next-due-tag">空欄状態: 自動黒塗りなし</span>
+          <span class="next-due-tag">段階クローズ: ${appState.progressiveClozeEnabled ? "ON（8個刻み）" : "OFF"}</span>
+          <span class="next-due-tag">再テスト推奨間隔: 10分</span>
         </div>
       </div>
     </div>
@@ -6345,11 +7242,14 @@ function applyCardReviewGrade(cardId, grade, isDueSession) {
   c.repetition = res.repetition;
   c.interval = res.interval;
   c.efactor = res.efactor;
+  c.fsrsD = res.fsrsD;
+  c.fsrsS = res.fsrsS;
   c.nextReviewDate = res.nextReviewDate;
   c.lastScore = res.lastScore;
   c.lastReviewedAt = res.lastReviewedAt;
   c.preLapseInterval = res.preLapseInterval;
   c.lapsedTodayDate = res.lapsedTodayDate;
+  c.lapsedHighAcc = res.lapsedHighAcc;
 
   c.reviewHistory.push({
     date: todayStr,
@@ -6449,7 +7349,9 @@ function setupEventListeners() {
       appState.activeTestCardId = null;
       appState.testCardBlanks = {};
       appState.testCardAutoBlanks = {};
+      appState.testCardStageOpenBlanks = {};
       appState.dueSessionActive = false;
+      appState.dueQuizSessionActive = false;
       appState.dueBatchLimit = 0;
       appState.dueBatchDone = 0;
       appState.dueBatchCheckpoint = false;
@@ -6506,10 +7408,57 @@ function setupEventListeners() {
     appState.adaptiveFocusEnabled = !appState.adaptiveFocusEnabled;
     appState.testCardBlanks = {};
     appState.testCardAutoBlanks = {};
+    appState.testCardStageOpenBlanks = {};
     saveStateToDB();
     renderApp();
     showToast(`自動穴埋め調整を ${appState.adaptiveFocusEnabled ? "ON" : "OFF"} にしました`);
   });
+
+  const progBtnEl = document.getElementById("btnToggleProgressiveCloze");
+  if (progBtnEl) {
+    progBtnEl.addEventListener("click", () => {
+      appState.progressiveClozeEnabled = !appState.progressiveClozeEnabled;
+      appState.testCardBlanks = {};
+      appState.testCardAutoBlanks = {};
+      appState.testCardStageOpenBlanks = {};
+      saveStateToDB();
+      renderApp();
+      showToast(`段階クローズを ${appState.progressiveClozeEnabled ? "ON（8個刻み）" : "OFF"} にしました`);
+    });
+  }
+
+  const pracBtnEl = document.getElementById("btnTogglePracticalPass");
+  if (pracBtnEl) {
+    pracBtnEl.addEventListener("click", () => {
+      appState.practicalPassEnabled = !appState.practicalPassEnabled;
+      saveStateToDB();
+      renderApp();
+      showToast(`実践クリア基準(85%合格)を ${appState.practicalPassEnabled ? "ON" : "OFF"} にしました`);
+    });
+  }
+
+  const prioBtnEl = document.getElementById("btnExamPriorityFilter");
+  if (prioBtnEl) {
+    prioBtnEl.addEventListener("click", () => {
+      const order = ["all", "r7", "past"];
+      const idx = order.indexOf(appState.examPriorityFilter);
+      appState.examPriorityFilter = order[(idx + 1) % order.length];
+      saveStateToDB();
+      renderApp();
+      const labels = { all: "すべて表示", r7: "🔥 R7出題カードのみ表示", past: "★ 過去問出題カードのみ表示" };
+      showToast(labels[appState.examPriorityFilter]);
+    });
+  }
+
+  const rescueBtnEl = document.getElementById("rescueEfBtn");
+  if (rescueBtnEl) {
+    rescueBtnEl.addEventListener("click", () => {
+      const n = rescueStuckEfCards();
+      saveStateToDB();
+      renderApp();
+      showToast(n > 0 ? `EF張り付きカード ${n}枚 を適正値へ救済しました` : "救済が必要なEF張り付きカードはありません");
+    });
+  }
 
   document.getElementById("stepNavContainer").addEventListener("click", (e) => {
     const pill = e.target.closest("[data-step-id]");
@@ -6531,6 +7480,7 @@ function setupEventListeners() {
       if (testCardId) {
         const nextState = !Boolean(appState.testCardBlanks[blankId]);
         appState.testCardBlanks[blankId] = nextState;
+        refreshPracticalPassSlot(testCardId);
         appState.testCardAutoBlanks[blankId] = false;
         chip.classList.toggle("is-open", nextState);
         chip.classList.toggle("is-hidden", !nextState);
@@ -6598,9 +7548,11 @@ function setupEventListeners() {
       const bids = CARD_BLANKS_MAP[cardId] || [];
       appState.testCardBlanks = {};
       appState.testCardAutoBlanks = {};
+      appState.testCardStageOpenBlanks = {};
       bids.forEach((bid) => {
         appState.testCardBlanks[bid] = false;
         appState.testCardAutoBlanks[bid] = false;
+        appState.testCardStageOpenBlanks[bid] = false;
       });
       renderApp();
       showToast("全空欄を黒塗りに戻しました");
@@ -6628,6 +7580,8 @@ function setupEventListeners() {
         });
       }
       showToast("すべて開けました。間違えた箇所だけタップして黒塗りに戻してください");
+            const _rCardId = revealAllBtn.getAttribute("data-test-reveal-all");
+      if (_rCardId) refreshPracticalPassSlot(_rCardId);
       return;
     }
 
@@ -6667,9 +7621,12 @@ function setupEventListeners() {
         let openCnt = 0;
         const allBids = [];
         const passedThisRun = {};
+        const stageInfo = getCardClozeStageInfo(cardId);
         cardEl.querySelectorAll(".blank-chip").forEach((b) => {
           const bid = b.getAttribute("data-blank-id");
           if (bid) {
+            const wasStageOpen = Boolean(appState.testCardStageOpenBlanks && appState.testCardStageOpenBlanks[bid]);
+            if (wasStageOpen) return;
             allBids.push(bid);
             const isOpen = Boolean(appState.testCardBlanks[bid]);
             const wasAutoOpen = Boolean(appState.testCardAutoBlanks[bid]);
@@ -6694,6 +7651,9 @@ function setupEventListeners() {
         });
 
         c.lastBlankAccuracy = allBids.length > 0 ? (openCnt / allBids.length) : 1.0;
+        if (stageInfo.active && grade >= 2 && (!anyWrong || (appState.practicalPassEnabled && c.lastBlankAccuracy >= 0.85))) {
+          c.clozeStage = Math.min(stageInfo.totalStages, stageInfo.stage + 1);
+        }
 
         if (grade === 1 && !anyWrong) {
           c.lastBlankAccuracy = 0.0;
@@ -6708,7 +7668,12 @@ function setupEventListeners() {
         }
       }
 
+      const _gradedRec = getCardRecord(cardId, appState.activeSubject);
+      const _highAccHint = (grade === 1 && appState.practicalPassEnabled && _gradedRec.lastBlankAccuracy >= 0.85 && _gradedRec.lastBlankAccuracy < 1.0);
       applyCardReviewGrade(cardId, grade, isDueSession);
+      if (_highAccHint) {
+        showToast(`正答率${Math.round(_gradedRec.lastBlankAccuracy * 100)}%：実践基準ON時は「◯」で進めて抜けだけピンポイント復習もできます`);
+      }
       return;
     }
 
@@ -7063,7 +8028,80 @@ function setupEventListeners() {
       return;
     }
 
-    // 12. 4択道場
+    // 11b. リーチ警告からメモ欄をワンタップ起動
+    const leechNoteBtn = e.target.closest("[data-leech-open-note]");
+    if (leechNoteBtn) {
+      const itemId = leechNoteBtn.getAttribute("data-leech-open-note");
+      if (!itemId) return;
+      const leeches = getCardLeechBlanks(itemId);
+      const nums = leeches.slice(0, 5).map((l) => `#${l.seqNum}`).join("・");
+      if (!appState.userNotes) appState.userNotes = {};
+      const curNote = String(appState.userNotes[itemId] || "");
+      const hasExistingNote = Boolean(curNote.trim());
+      if (!hasExistingNote) {
+        appState.userNotes[itemId] = `## 覚え方メモ（${nums}）\n- `;
+      }
+      appState.openPoints[itemId] = true;
+      if (!appState.editingPoints) appState.editingPoints = {};
+      appState.editingPoints[itemId] = !hasExistingNote;
+      saveStateToDB();
+      const cardEl = leechNoteBtn.closest(".study-card");
+      const wrap = cardEl ? cardEl.querySelector(`.point-wrap[data-point-wrap="${itemId}"]`) : null;
+      if (wrap) {
+        refreshPointWrap(wrap, itemId, !hasExistingNote);
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        renderApp();
+      }
+      return;
+    }
+
+    // 11c. 分散学習タブ内の4択・正誤クイズ復習
+    if (e.target.closest("#btnStartDueQuiz")) {
+      const todayStr = getLocalDateString();
+      const dq = getDueQuizzes(todayStr, appState.dueSubjectFilter);
+      if (dq.length === 0) {
+        showToast("復習対象のクイズはありません");
+        return;
+      }
+      appState.dueQuizSessionActive = true;
+      appState.dueQuizQueue = dq;
+      appState.dueQuizIndex = 0;
+      appState.dueQuizAnswered = false;
+      appState.dueQuizSelectedOpt = null;
+      renderApp();
+      return;
+    }
+    const dueQuizOpt = e.target.closest("[data-due-quiz-opt]");
+    if (dueQuizOpt && !appState.dueQuizAnswered) {
+      const idx = parseInt(dueQuizOpt.getAttribute("data-due-quiz-opt"), 10);
+      const q = appState.dueQuizQueue[appState.dueQuizIndex];
+      if (!q) return;
+      appState.dueQuizAnswered = true;
+      appState.dueQuizSelectedOpt = idx;
+      updateQuizSrsStat(q.id, idx === q.answer, getLocalDateString());
+      saveStateToDB();
+      renderApp();
+      return;
+    }
+    if (e.target.closest("#btnNextDueQuiz")) {
+      appState.dueQuizIndex++;
+      appState.dueQuizAnswered = false;
+      appState.dueQuizSelectedOpt = null;
+      renderApp();
+      return;
+    }
+    if (e.target.closest("#btnExitDueQuiz")) {
+      appState.dueQuizSessionActive = false;
+      appState.dueQuizQueue = [];
+      appState.dueQuizIndex = 0;
+      appState.dueQuizAnswered = false;
+      appState.dueQuizSelectedOpt = null;
+      renderApp();
+      return;
+    }
+
+    // 12. 4択道場（SRS連動）
     const quizOpt = e.target.closest("[data-quiz-opt]");
     if (quizOpt && !appState.quizAnswered) {
       const idx = parseInt(quizOpt.getAttribute("data-quiz-opt"), 10);
@@ -7072,15 +8110,18 @@ function setupEventListeners() {
       if (!q) return;
       appState.quizAnswered = true;
       appState.quizSelectedOpt = idx;
-      const prev = appState.quizStats[q.id] || { correct: 0, wrong: 0, lastCorrect: false };
-      if (idx === q.answer) {
-        prev.correct++;
-        prev.lastCorrect = true;
-      } else {
-        prev.wrong++;
-        prev.lastCorrect = false;
-      }
-      appState.quizStats[q.id] = prev;
+      updateQuizSrsStat(q.id, idx === q.answer, getLocalDateString());
+      saveStateToDB();
+      renderApp();
+      return;
+    }
+
+    const qCat = e.target.closest("[data-quiz-cat]");
+    if (qCat) {
+      appState.quizCategoryFilter = qCat.getAttribute("data-quiz-cat") || "all";
+      appState.quizIndex = 0;
+      appState.quizAnswered = false;
+      appState.quizSelectedOpt = null;
       saveStateToDB();
       renderApp();
       return;
