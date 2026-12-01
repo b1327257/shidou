@@ -2029,11 +2029,23 @@
       </div>
 
       <div class="modal-section">
-        <div style="font-size:0.84rem;font-weight:700;">FSRS・難易度係数のメンテナンス</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:0.84rem;font-weight:700;">FSRS-6 目標保持率</span>
+          <strong id="desiredRetentionVal" style="font-size:0.9rem;color:var(--primary);">90%</strong>
+        </div>
+        <input type="range" id="desiredRetentionSlider" min="80" max="95" step="1" value="90" style="width:100%;accent-color:var(--primary);cursor:pointer;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="ctrl-btn" data-retention-preset="85">85%</button>
+          <button type="button" class="ctrl-btn" data-retention-preset="90">90%（標準）</button>
+          <button type="button" class="ctrl-btn" data-retention-preset="92">92%</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div style="font-size:0.84rem;font-weight:700;">FSRS-6・難易度係数のメンテナンス</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="rescueEfBtn" class="ctrl-btn">EF 1.50以下の張り付きカードを救済</button>
         </div>
-        <div style="font-size:0.74rem;color:var(--text-sub);margin-top:4px;">旧仕様の同日連打などで難易度係数が下限に張り付いたカードを適正値へ補正し、FSRS安定性(S)・難易度(D)を再初期化します。</div>
       </div>
 
       <div class="modal-section">
@@ -5238,6 +5250,7 @@ const appState = {
   openPoints: {},
   editingPoints: {},
   userNotes: {},
+  desiredRetention: 0.90,
   lastActiveDate: null
 };
 
@@ -5342,22 +5355,98 @@ function getCardRecord(cardId, subjectKey, title) {
 }
 
 /* =========================================================
- * FSRS（Free Spaced Repetition Scheduler / DSR 3成分モデル）
- * D: 難易度(1〜10・平均回帰あり) / S: 安定性(日・R=80%までの日数)
- * R: 想起確率 R(t,S) = (1 + 0.5625*(t/S))^(-0.5)
+ * FSRS-6（Free Spaced Repetition Scheduler v6 / 21デフォルト重み）
+ * D: 難易度(1〜10) / S: 安定性(日・R=90%までの日数)
+ * R(t,S) = (1 + FACTOR*(t/S))^(-DECAY), DECAY = w[20] = 0.1542
  * ※ 既存の efactor / interval / repetition も同期更新し後方互換を維持
  * ========================================================= */
-const FSRS_W = {
-  initS: { 1: 0.5, 2: 1.5, 3: 3.0, 4: 6.0 },
-  initD: { 1: 7.2, 2: 6.2, 3: 5.0, 4: 3.5 },
-  meanReversion: 0.15,
-  targetD: 5.0,
-  hardPenalty: 0.72,
-  easyBonus: 1.35,
-  maxInterval: 365
-};
+const FSRS6_W = [
+  0.212, 1.2931, 2.3065, 8.2956,
+  6.4133, 0.8334, 3.0194, 0.001,
+  1.8722, 0.1666, 0.796, 1.4835,
+  0.0614, 0.2629, 1.6483, 0.6014,
+  1.8729, 0.5425, 0.0912, 0.0658,
+  0.1542
+];
+const FSRS6_DECAY = FSRS6_W[20];
+const FSRS6_FACTOR = Math.pow(0.9, -1 / FSRS6_DECAY) - 1;
+const FSRS6_MAX_INTERVAL = 365;
 
 function clampVal(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function getDesiredRetention() {
+  return clampVal(Number(appState.desiredRetention || 0.90), 0.80, 0.95);
+}
+
+function fsrs6Retrievability(elapsedDays, stabilityDays) {
+  const t = Math.max(0, Number(elapsedDays || 0));
+  const s = Math.max(0.1, Number(stabilityDays || 0.1));
+  return Math.pow(1 + FSRS6_FACTOR * (t / s), -FSRS6_DECAY);
+}
+
+function fsrs6NextInterval(stabilityDays, desiredRetention) {
+  const r = clampVal(Number(desiredRetention || getDesiredRetention()), 0.80, 0.95);
+  const s = Math.max(0.1, Number(stabilityDays || 0.1));
+  const raw = (s / FSRS6_FACTOR) * (Math.pow(r, -1 / FSRS6_DECAY) - 1);
+  return clampVal(Math.round(raw), 1, FSRS6_MAX_INTERVAL);
+}
+
+function fsrs6InitStability(grade) {
+  const idx = clampVal(Math.round(Number(grade || 3)), 1, 4) - 1;
+  return FSRS6_W[idx];
+}
+
+function fsrs6InitDifficulty(grade) {
+  const g = clampVal(Math.round(Number(grade || 3)), 1, 4);
+  return clampVal(FSRS6_W[4] - Math.exp(FSRS6_W[5] * (g - 1)) + 1, 1.0, 10.0);
+}
+
+function fsrs6NextDifficulty(d, grade) {
+  const g = clampVal(Math.round(Number(grade || 3)), 1, 4);
+  const prevD = clampVal(Number(d || 5.0), 1.0, 10.0);
+  const deltaD = -FSRS6_W[6] * (g - 3);
+  const dPrime = prevD + deltaD * ((10 - prevD) / 9);
+  const d0Easy = fsrs6InitDifficulty(4);
+  return clampVal(FSRS6_W[7] * d0Easy + (1 - FSRS6_W[7]) * dPrime, 1.0, 10.0);
+}
+
+function fsrs6SameDayStability(s, grade) {
+  const g = clampVal(Math.round(Number(grade || 3)), 1, 4);
+  const prevS = Math.max(0.1, Number(s || 0.1));
+  let sInc = Math.exp(FSRS6_W[17] * (g - 3 + FSRS6_W[18])) * Math.pow(prevS, -FSRS6_W[19]);
+  if (g >= 3) sInc = Math.max(1.0, sInc);
+  return clampVal(prevS * sInc, 0.1, FSRS6_MAX_INTERVAL);
+}
+
+function fsrs6RecallStability(d, s, r, grade) {
+  const g = clampVal(Math.round(Number(grade || 3)), 2, 4);
+  const prevD = clampVal(Number(d || 5.0), 1.0, 10.0);
+  const prevS = Math.max(0.1, Number(s || 0.1));
+  const curR = clampVal(Number(r || 0.9), 0.01, 0.999);
+  const hardPenalty = (g === 2) ? FSRS6_W[15] : 1;
+  const easyBonus = (g === 4) ? FSRS6_W[16] : 1;
+  const sNew = prevS * (
+    1 +
+    Math.exp(FSRS6_W[8]) *
+    (11 - prevD) *
+    Math.pow(prevS, -FSRS6_W[9]) *
+    (Math.exp(FSRS6_W[10] * (1 - curR)) - 1) *
+    hardPenalty *
+    easyBonus
+  );
+  return clampVal(Math.max(prevS, sNew), 0.1, FSRS6_MAX_INTERVAL);
+}
+
+function fsrs6ForgetStability(d, s, r) {
+  const prevD = clampVal(Number(d || 5.0), 1.0, 10.0);
+  const prevS = Math.max(0.1, Number(s || 0.1));
+  const curR = clampVal(Number(r || 0.9), 0.01, 0.999);
+  const sFail = FSRS6_W[11] *
+    Math.pow(prevD, -FSRS6_W[12]) *
+    (Math.pow(prevS + 1, FSRS6_W[13]) - 1) *
+    Math.exp(FSRS6_W[14] * (1 - curR));
+  return clampVal(Math.min(prevS, sFail), 0.1, FSRS6_MAX_INTERVAL);
+}
 
 function efToFsrsD(ef) {
   const e = clampVal(Number(ef || 2.5), 1.3, 3.0);
@@ -5370,11 +5459,17 @@ function fsrsDToEf(d) {
 }
 
 function ensureFsrsParams(card) {
+  if (!card || typeof card !== "object") return;
   if (typeof card.fsrsD !== "number" || isNaN(card.fsrsD)) {
     card.fsrsD = efToFsrsD(card.efactor || 2.5);
+  } else {
+    card.fsrsD = clampVal(card.fsrsD, 1.0, 10.0);
   }
   if (typeof card.fsrsS !== "number" || isNaN(card.fsrsS)) {
-    card.fsrsS = Number(card.interval || 0) > 0 ? Number(card.interval) : 0;
+    const iv = Number(card.interval || 0);
+    card.fsrsS = iv > 0 ? iv : 0;
+  } else {
+    card.fsrsS = Math.max(0, Math.min(FSRS6_MAX_INTERVAL, card.fsrsS));
   }
 }
 
@@ -5735,9 +5830,9 @@ function openFourChoiceModal(blankId, testCardId, chipEl) {
 }
 
 function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoiceMode = false) {
-  const rawGrade = grade;
   if (isFourChoiceMode && grade >= 4) grade = 3;
   ensureFsrsParams(card);
+  const dr = getDesiredRetention();
   const prevRep = Number(card.repetition || 0);
   const prevInterval = Number(card.interval || 0);
   const prevD = clampVal(Number(card.fsrsD || 5.0), 1.0, 10.0);
@@ -5749,8 +5844,8 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
   if (card.lastReviewedAt) {
     const lastDateStr = getLocalDateString(new Date(card.lastReviewedAt));
     elapsedDays = Math.max(0, diffDaysBetween(todayStr, lastDateStr));
-  } else if (card.nextReviewDate && prevS > 0) {
-    elapsedDays = Math.max(0, prevS - diffDaysBetween(card.nextReviewDate, todayStr));
+  } else if (card.nextReviewDate && prevInterval > 0) {
+    elapsedDays = Math.max(0, prevInterval - diffDaysBetween(card.nextReviewDate, todayStr));
   }
 
   const highAcc = (typeof card.lastBlankAccuracy === "number" && card.lastBlankAccuracy >= 0.85);
@@ -5764,97 +5859,82 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
   let newInterval = 0;
 
   const rNow = (prevS > 0)
-    ? Math.pow(1 + 0.5625 * (elapsedDays / Math.max(0.8, prevS)), -0.5)
-    : 0.80;
+    ? fsrs6Retrievability(elapsedDays, prevS)
+    : dr;
 
   if (prevRep === 0 && prevS === 0 && !lapsedToday) {
-    newD = FSRS_W.initD[grade] || 5.0;
-    newS = FSRS_W.initS[grade] || 3.0;
+    newD = fsrs6InitDifficulty(grade);
+    newS = fsrs6InitStability(grade);
     if (grade === 1) {
       nextLapsedTodayDate = todayStr;
       newRep = 0;
       newInterval = 0;
     } else {
       newRep = 1;
-      newInterval = Math.max(1, Math.round(newS));
+      newInterval = fsrs6NextInterval(newS, dr);
     }
   } else if (grade === 1) {
     if (!lapsedToday) {
-      const dDelta = (highAcc && prevS >= 2) ? 0.45 : 0.90;
-      newD = clampVal(prevD + dDelta, 1.0, 10.0);
+      newD = fsrs6NextDifficulty(prevD, 1);
+      const baseFailS = fsrs6ForgetStability(prevD, Math.max(0.1, prevS), rNow);
       if (highAcc && prevS >= 2) {
         nextPreLapseIv = Math.max(2, Math.round(prevS));
         nextLapsedHighAcc = true;
-      } else if (prevS >= 6) {
-        nextPreLapseIv = Math.max(2, Math.round(prevS));
+        newS = Math.max(baseFailS, prevS * 0.40);
+      } else {
+        if (prevS >= 6) {
+          nextPreLapseIv = Math.max(2, Math.round(prevS));
+        }
+        newS = baseFailS;
       }
-      const retainRatio = highAcc ? 0.50 : 0.25;
-      newS = Math.max(0.5, Math.round(prevS * retainRatio * 10) / 10);
     }
     nextLapsedTodayDate = todayStr;
     newRep = (highAcc && prevRep >= 2) ? Math.max(1, prevRep - 1) : 0;
     newInterval = 0;
   } else if (lapsedToday) {
-    if (grade === 2) newD = clampVal(prevD + 0.25, 1.0, 10.0);
-    else if (grade === 4) newD = clampVal(prevD - 0.30, 1.0, 10.0);
-
+    newD = fsrs6NextDifficulty(prevD, grade);
+    let recS = fsrs6SameDayStability(Math.max(0.1, prevS), grade);
     if (nextLapsedHighAcc && savedPreLapseIv >= 2) {
       const ratio = (grade === 2) ? 0.35 : ((grade === 3) ? 0.50 : 0.65);
-      newS = Math.max(2, Math.round(savedPreLapseIv * ratio));
+      recS = Math.max(recS, savedPreLapseIv * ratio);
       newRep = Math.max(1, prevRep);
-    } else if (savedPreLapseIv >= 6) {
-      const ratio = (grade === 2) ? 0.22 : ((grade === 3) ? 0.30 : 0.40);
-      newS = Math.max(2, Math.round(savedPreLapseIv * ratio));
-      newRep = 1;
     } else {
-      newS = 1;
       newRep = 1;
     }
-    newInterval = Math.max(1, Math.round(newS));
+    newS = clampVal(recS, 0.1, FSRS6_MAX_INTERVAL);
+    newInterval = fsrs6NextInterval(newS, dr);
     nextPreLapseIv = 0;
     nextLapsedHighAcc = false;
   } else {
-    const deltaD = (grade === 2) ? 0.55 : ((grade === 3) ? -0.15 : -0.75);
-    const updatedD = prevD + deltaD;
-    newD = clampVal(
-      FSRS_W.meanReversion * FSRS_W.targetD + (1 - FSRS_W.meanReversion) * updatedD,
-      1.0,
-      10.0
-    );
-
-    const baseS = Math.max(1.0, prevS);
-    const dFactor = Math.max(1.05, 11 - newD);
-    const sDecay = Math.pow(baseS, -0.18);
-    const rBoost = Math.exp(1.25 * (1 - clampVal(rNow, 0.2, 0.98))) - 1;
-    let inc = 1 + 0.55 * dFactor * sDecay * Math.max(0.18, rBoost);
-
-    if (grade === 2) inc = Math.max(1.15, inc * FSRS_W.hardPenalty);
-    else if (grade === 4) inc = inc * FSRS_W.easyBonus;
-
-    newS = Math.min(FSRS_W.maxInterval, Math.max(baseS + 1, baseS * inc));
-    newInterval = Math.max(1, Math.round(newS));
+    newD = fsrs6NextDifficulty(prevD, grade);
+    if (elapsedDays === 0) {
+      newS = fsrs6SameDayStability(Math.max(0.1, prevS), grade);
+    } else {
+      newS = fsrs6RecallStability(prevD, Math.max(0.1, prevS), rNow, grade);
+    }
+    newInterval = fsrs6NextInterval(newS, dr);
     newRep = prevRep + 1;
     nextPreLapseIv = 0;
     nextLapsedHighAcc = false;
   }
 
   newD = Math.round(newD * 100) / 100;
-  newS = Math.round(newS * 10) / 10;
+  newS = Math.round(newS * 100) / 100;
   const newEF = fsrsDToEf(newD);
 
   if (isFourChoiceMode && grade >= 2) {
     const fcCap = (grade === 2) ? 5 : 14;
     if (prevRep === 0 && prevS === 0 && !lapsedToday) {
       newS = (grade === 2) ? 1.0 : 2.0;
-      newInterval = (grade === 2) ? 1 : 2;
+      newInterval = fsrs6NextInterval(newS, dr);
     } else {
       const gainRatio = (grade === 2) ? 0.35 : 0.60;
       const baseRef = Math.max(1.0, prevS);
       const rawGain = Math.max(0.5, newS - baseRef);
       const scaledS = baseRef + rawGain * gainRatio;
-      const effectiveCap = Math.max(fcCap, prevS); // 既存カードの安定性は絶対に縮めない
-      newS = Math.min(effectiveCap, Math.max(prevS, Math.round(scaledS * 10) / 10));
-      newInterval = Math.max(1, Math.round(newS));
+      const effectiveCap = Math.max(fcCap, prevS);
+      newS = Math.min(effectiveCap, Math.max(prevS, Math.round(scaledS * 100) / 100));
+      newInterval = fsrs6NextInterval(newS, dr);
     }
   }
 
@@ -5863,7 +5943,7 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
     const fuzzOffset = Math.floor(Math.random() * (fuzzRange * 2 + 1)) - fuzzRange;
     newInterval = Math.max(2, newInterval + fuzzOffset);
   }
-  if (newInterval > FSRS_W.maxInterval) newInterval = FSRS_W.maxInterval;
+  if (newInterval > FSRS6_MAX_INTERVAL) newInterval = FSRS6_MAX_INTERVAL;
 
   const nextDate = (grade === 1) ? todayStr : addDaysToDateString(todayStr, newInterval);
   return {
@@ -5872,6 +5952,7 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
     efactor: newEF,
     fsrsD: newD,
     fsrsS: newS,
+    fsrsVersion: 6,
     nextReviewDate: nextDate,
     lastScore: grade,
     lastReviewedAt: new Date().toISOString(),
@@ -5882,45 +5963,44 @@ function calculateSchedule(card, grade, todayStr, applyFuzz = false, isFourChoic
 }
 
 /* =========================================================
- * べき乗関数モデル（Wixted & Ebbesen, 1991 / Rubin & Wenzel, 1996 / FSRS）
- * R(t, S) = (1 + ALPHA * (t / S))^(-DECAY)
- * DECAY = 0.5, ALPHA = 0.8^(-1/0.5) - 1 = 0.5625
- * t = S（次回予定間隔）の日にちょうど R = 0.80（80%復習トリガーライン）を割り込む下に凸曲線
+ * FSRS-6 忘却曲線モデル
+ * R(t, S) = (1 + FSRS6_FACTOR * (t / S))^(-FSRS6_DECAY)
+ * t = S の日にちょうど R = 0.90 となるべき乗減衰曲線
  * ========================================================= */
-const POWER_DECAY = 0.5;
-const POWER_ALPHA = 0.5625;
+const POWER_DECAY = FSRS6_DECAY;
+const POWER_ALPHA = FSRS6_FACTOR;
 
 function calcPowerLawRetention(elapsedDays, stabilityDays) {
-  const t = Math.max(0, Number(elapsedDays || 0));
-  const s = Math.max(0.8, Number(stabilityDays || 0) || 1.0);
-  return Math.pow(1 + POWER_ALPHA * (t / s), -POWER_DECAY);
+  return fsrs6Retrievability(elapsedDays, stabilityDays);
 }
 
 function getCardStabilityAndElapsed(card, todayStr) {
-  // ★「✕ もう一度(lastScore === 1)」で再テスト待ちのカードは安定性が崩壊しているため S = 0.5日 とする
+  ensureFsrsParams(card);
   const isLapsed = (card.lastScore === 1 || Number(card.interval || 0) === 0);
-  const s = isLapsed ? 0.5 : Math.max(1.0, Number(card.interval || 1));
+  const s = isLapsed
+    ? Math.max(0.1, Number(card.fsrsS || FSRS6_W[0]))
+    : Math.max(0.1, Number(card.fsrsS || card.interval || 1));
   let elapsed = 0;
   if (card.lastReviewedAt) {
     const lastDateStr = getLocalDateString(new Date(card.lastReviewedAt));
     elapsed = Math.max(0, diffDaysBetween(todayStr, lastDateStr));
   } else if (card.nextReviewDate) {
+    const iv = Math.max(1, Number(card.interval || fsrs6NextInterval(s, getDesiredRetention())));
     const diffToNext = diffDaysBetween(card.nextReviewDate, todayStr);
-    elapsed = Math.max(0, s - diffToNext);
+    elapsed = Math.max(0, iv - diffToNext);
   }
   return { s, elapsed, isLapsed };
 }
 
 function estimateCardRetention(card, todayStr) {
   const info = getCardStabilityAndElapsed(card, todayStr);
-  // ★「✕ もう一度」直後の再テスト待ち状態では 100% にならず、正答率に応じた要復習水準（35%〜68%）として正確に算出★
   if (info.isLapsed && card.lastReviewedAt) {
     const acc = typeof card.lastBlankAccuracy === "number" ? card.lastBlankAccuracy : 0.4;
-    const baseR = 0.35 + acc * 0.33; // 35%〜68%（必ず80%復習ライン未満）
-    const rLapsed = baseR * calcPowerLawRetention(info.elapsed, 0.5);
+    const baseR = 0.35 + acc * 0.33;
+    const rLapsed = baseR * fsrs6Retrievability(info.elapsed, Math.max(0.2, info.s));
     return Math.max(0.05, Math.min(0.75, rLapsed));
   }
-  const r = calcPowerLawRetention(info.elapsed, info.s);
+  const r = fsrs6Retrievability(info.elapsed, info.s);
   return Math.max(0.05, Math.min(1.0, r));
 }
 
@@ -6007,16 +6087,18 @@ function renderCardMiniCurveHtml(cardId) {
     }
   }
 
+  const dr = getDesiredRetention();
+  const drPct = Math.round(dr * 100);
   const currentCumulativeDay = segments.length > 0 ? segments[segments.length - 1].endDay : 0;
-  // 今後の減衰予測スパン（✕再テスト待ちなら今後3日間、通常なら予定間隔Sの1.4倍以上）
-  const futureSpan = info.isLapsed ? 3 : Math.max(4, Math.round(info.s * 1.4));
+  const plannedIv = info.isLapsed ? 0 : Math.max(1, Number(card.interval || fsrs6NextInterval(info.s, dr)));
+  const futureSpan = info.isLapsed ? 3 : Math.max(4, Math.round(plannedIv * 1.4));
   const totalHorizon = Math.max(7, Math.min(180, Math.ceil(currentCumulativeDay + futureSpan)));
-  const plannedReviewDay = currentCumulativeDay + (info.isLapsed ? 0 : Math.max(0, info.s - info.elapsed));
+  const plannedReviewDay = currentCumulativeDay + (info.isLapsed ? 0 : Math.max(0, plannedIv - info.elapsed));
 
   const x0 = 32, x1 = 308, yTop = 12, yBot = 76;
   const w = x1 - x0;
   const h = yBot - yTop;
-  const y80 = (yBot - 0.8 * h).toFixed(1);
+  const yTarget = (yBot - dr * h).toFixed(1);
 
   // 1. 過去の学習〜現在地までの実軌跡パス
   const pastPts = [];
@@ -6060,7 +6142,8 @@ function renderCardMiniCurveHtml(cardId) {
 
   // 3. もし今回のテストで「◯ 普通(grade=3)」で合格した場合に伸びる回復曲線（緑破線）
   const nextGoodSim = calculateSchedule(card, 3, todayStr);
-  const boostedS = Math.max(1, Number(nextGoodSim.interval || 1));
+  const boostedS = Math.max(0.1, Number(nextGoodSim.fsrsS || nextGoodSim.interval || 1));
+  const boostedIv = Math.max(1, Number(nextGoodSim.interval || 1));
   const boostPts = [];
   for (let i = 0; i <= futureSteps; i++) {
     const dt = (i / futureSteps) * (totalHorizon - currentCumulativeDay);
@@ -6074,19 +6157,19 @@ function renderCardMiniCurveHtml(cardId) {
   const curX = x0 + Math.min(1, currentCumulativeDay / totalHorizon) * w;
   const curY = yBot - rNow * h;
   const sX = x0 + Math.min(1, plannedReviewDay / totalHorizon) * w;
-  const dotColor = (info.isLapsed || rNow <= 0.80) ? "#dc2626" : "#0284c7";
+  const dotColor = (info.isLapsed || rNow <= dr) ? "#dc2626" : "#0284c7";
 
   let statusDetail = "";
   if (info.isLapsed) {
-    statusDetail = `⚠️ 再テスト待ち・保持率 ${Math.round(rNow * 100)}%（反復リセット ➔ 合格で次回 ${boostedS}日後へ回復）`;
+    statusDetail = `⚠️ 再テスト待ち・保持率 ${Math.round(rNow * 100)}%（合格で次回 ${boostedIv}日後へ回復）`;
   } else {
-    statusDetail = `現在保持率 ${Math.round(rNow * 100)}%（反復 ${card.repetition || 0}回 / 経過 ${info.elapsed}日 / 間隔 S=${info.s}日）`;
+    statusDetail = `現在保持率 ${Math.round(rNow * 100)}%（S=${Number(info.s).toFixed(1)}日 / D=${Number(card.fsrsD || 5).toFixed(1)} / 経過 ${info.elapsed}日）`;
   }
 
   let svgInner = "";
-  svgInner += `<rect x="${x0}" y="${yTop}" width="${w}" height="${(0.2 * h).toFixed(1)}" fill="#e0f2fe" opacity="0.35" />`;
+  svgInner += `<rect x="${x0}" y="${yTop}" width="${w}" height="${((1 - dr) * h).toFixed(1)}" fill="#e0f2fe" opacity="0.35" />`;
   svgInner += `<line x1="${x0}" y1="${yTop}" x2="${x1}" y2="${yTop}" stroke="#e2e8f0" stroke-width="1" />`;
-  svgInner += `<line x1="${x0}" y1="${y80}" x2="${x1}" y2="${y80}" stroke="#d97706" stroke-width="1" stroke-dasharray="3 3" />`;
+  svgInner += `<line x1="${x0}" y1="${yTarget}" x2="${x1}" y2="${yTarget}" stroke="#d97706" stroke-width="1" stroke-dasharray="3 3" />`;
   svgInner += `<line x1="${x0}" y1="${yBot}" x2="${x1}" y2="${yBot}" stroke="#e2e8f0" stroke-width="1" />`;
 
   if (!info.isLapsed && plannedReviewDay <= totalHorizon) {
@@ -6095,7 +6178,7 @@ function renderCardMiniCurveHtml(cardId) {
   }
 
   svgInner += `<text x="2" y="${yTop + 4}" font-size="8.5" font-weight="700" fill="#64748b">100%</text>`;
-  svgInner += `<text x="4" y="${Number(y80) + 3}" font-size="8.5" font-weight="800" fill="#d97706">80%</text>`;
+  svgInner += `<text x="4" y="${Number(yTarget) + 3}" font-size="8.5" font-weight="800" fill="#d97706">${drPct}%</text>`;
   svgInner += `<text x="10" y="${yBot + 3}" font-size="8.5" font-weight="700" fill="#64748b">0%</text>`;
   svgInner += `<text x="${x0}" y="${yBot + 14}" font-size="8.5" font-weight="700" fill="#64748b">初回(0日)</text>`;
   if (currentCumulativeDay > 0) {
@@ -6416,6 +6499,7 @@ function getPersistPayload() {
     spacedCards: appState.spacedCards,
     quizStats: appState.quizStats,
     userNotes: appState.userNotes,
+    desiredRetention: getDesiredRetention(),
     lastActiveDate: appState.lastActiveDate || getLocalDateString(),
     savedAt: new Date().toISOString()
   };
@@ -6480,6 +6564,9 @@ async function loadStateFromDB() {
     if (loaded.spacedCards && typeof loaded.spacedCards === "object") appState.spacedCards = loaded.spacedCards;
     if (loaded.quizStats && typeof loaded.quizStats === "object") appState.quizStats = loaded.quizStats;
     if (loaded.userNotes && typeof loaded.userNotes === "object") appState.userNotes = loaded.userNotes;
+    if (typeof loaded.desiredRetention === "number" && !isNaN(loaded.desiredRetention)) {
+      appState.desiredRetention = clampVal(loaded.desiredRetention, 0.80, 0.95);
+    }
   }
 
   const todayStr = getLocalDateString();
@@ -7388,26 +7475,25 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
 
   const avgRetentionText = total === 0 ? "保持率 --%" : `現在保持率 ${Math.round((sumR / total) * 100)}%`;
 
+  const dr = getDesiredRetention();
+  const drPct = Math.round(dr * 100);
   const x0 = 34, x1 = 316, yTop = 16, yBot = 128;
   const w = x1 - x0;
   const h = yBot - yTop;
   const maxDays = 30;
-  const y80 = (yBot - 0.8 * h).toFixed(1);
+  const yTarget = (yBot - dr * h).toFixed(1);
   const y50 = (yBot - 0.5 * h).toFixed(1);
 
   let svgInner = "";
-  // 背景の80%〜100%スイートスポット帯
-  svgInner += `<rect x="${x0}" y="${yTop}" width="${w}" height="${(0.2 * h).toFixed(1)}" fill="#e0f2fe" opacity="0.4" />`;
+  svgInner += `<rect x="${x0}" y="${yTop}" width="${w}" height="${((1 - dr) * h).toFixed(1)}" fill="#e0f2fe" opacity="0.4" />`;
 
-  // グリッド線
   svgInner += `<line x1="${x0}" y1="${yTop}" x2="${x1}" y2="${yTop}" stroke="#e2e8f0" stroke-width="1" />`;
-  svgInner += `<line x1="${x0}" y1="${y80}" x2="${x1}" y2="${y80}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 3" />`;
+  svgInner += `<line x1="${x0}" y1="${yTarget}" x2="${x1}" y2="${yTarget}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 3" />`;
   svgInner += `<line x1="${x0}" y1="${y50}" x2="${x1}" y2="${y50}" stroke="#e2e8f0" stroke-width="1" />`;
   svgInner += `<line x1="${x0}" y1="${yBot}" x2="${x1}" y2="${yBot}" stroke="#e2e8f0" stroke-width="1" />`;
 
-  // Y軸ラベル
   svgInner += `<text x="2" y="${yTop + 4}" font-size="9.5" font-weight="700" fill="#64748b">100%</text>`;
-  svgInner += `<text x="4" y="${Number(y80) + 3}" font-size="9.5" font-weight="800" fill="#d97706">80%</text>`;
+  svgInner += `<text x="4" y="${Number(yTarget) + 3}" font-size="9.5" font-weight="800" fill="#d97706">${drPct}%</text>`;
   svgInner += `<text x="6" y="${Number(y50) + 3}" font-size="9.5" font-weight="700" fill="#64748b">50%</text>`;
   svgInner += `<text x="12" y="${yBot + 3}" font-size="9.5" font-weight="700" fill="#64748b">0%</text>`;
 
@@ -7432,12 +7518,22 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
     }
     svgInner += `<path d="${noReviewPts.join(" ")}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.75" />`;
 
-    // 2. 分散学習のノコギリ波（t=0..2日[S=2], t=2..8日[S=6], t=8..21日[S=13], t=21..30日[S=38]）
+    // 2. 分散学習のノコギリ波（FSRS-6 目標保持率連動）
+    const s0 = FSRS6_W[2];
+    const iv0 = Math.min(8, Math.max(1, fsrs6NextInterval(s0, dr)));
+    const s1 = fsrs6RecallStability(5.0, s0, dr, 3);
+    const iv1 = Math.min(12, Math.max(2, fsrs6NextInterval(s1, dr)));
+    const s2 = fsrs6RecallStability(5.0, s1, dr, 3);
+    const iv2 = Math.min(14, Math.max(4, fsrs6NextInterval(s2, dr)));
+    const s3 = fsrs6RecallStability(5.0, s2, dr, 3);
+    const d1 = Math.min(maxDays - 6, iv0);
+    const d2 = Math.min(maxDays - 4, d1 + iv1);
+    const d3 = Math.min(maxDays - 2, d2 + iv2);
     const stages = [
-      { startDay: 0, endDay: 2, s: 2.0, color: "#f59e0b", label: "初回" },
-      { startDay: 2, endDay: 8, s: 6.0, color: "#0284c7", label: "1回" },
-      { startDay: 8, endDay: 21, s: 13.0, color: "#0284c7", label: "2回" },
-      { startDay: 21, endDay: 30, s: 38.0, color: "#16a34a", label: "3回+" }
+      { startDay: 0, endDay: d1, s: s0, color: "#f59e0b", label: "初回" },
+      { startDay: d1, endDay: d2, s: s1, color: "#0284c7", label: "1回" },
+      { startDay: d2, endDay: d3, s: s2, color: "#0284c7", label: "2回" },
+      { startDay: d3, endDay: maxDays, s: s3, color: "#16a34a", label: "3回+" }
     ];
 
     const sawPts = [];
@@ -7476,7 +7572,7 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
     stages.forEach((st, idx) => {
       const px = x0 + (st.startDay / maxDays) * w;
       if (idx > 0) {
-        svgInner += `<circle cx="${px.toFixed(1)}" cy="${y80}" r="3.5" fill="#d97706" stroke="#ffffff" stroke-width="1.2" />`;
+        svgInner += `<circle cx="${px.toFixed(1)}" cy="${yTarget}" r="3.5" fill="#d97706" stroke="#ffffff" stroke-width="1.2" />`;
       }
       const badgeX = Math.min(x1 - 16, Math.max(x0 + 6, px + badgeOffsets[idx]));
       const countText = stageCounts[idx] + "枚";
@@ -7496,13 +7592,13 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
       const plotDay = Math.min(maxDays, st.startDay + ratio * stageSpan);
       const cx = (x0 + (plotDay / maxDays) * w).toFixed(1);
       const cy = (yBot - rNow * h).toFixed(1);
-      const dotColor = ((c.nextReviewDate && c.nextReviewDate <= todayStr) || rNow <= 0.80) ? "#dc2626" : "#16a34a";
+      const dotColor = ((c.nextReviewDate && c.nextReviewDate <= todayStr) || rNow <= dr) ? "#dc2626" : "#16a34a";
       svgInner += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="${dotColor}" stroke="#ffffff" stroke-width="1" />`;
     });
 
     legendHtml = `
       <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#0284c7;"></span>反復による記憶推移</span>
-      <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#d97706;"></span>80%復習ライン</span>
+      <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#d97706;"></span>${drPct}%復習ライン</span>
       <span class="curve-legend-item"><span class="curve-dot-swatch" style="background:#dc2626;"></span>要復習</span>
       <span class="curve-legend-item"><span class="curve-dot-swatch" style="background:#16a34a;"></span>定着圏</span>
     `;
@@ -7526,7 +7622,7 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
 
         if (c.nextReviewDate && c.nextReviewDate <= todayStr) {
           const nextSim = calculateSchedule(c, 3, todayStr);
-          const boostedS = Math.max(3.0, Number(nextSim.interval || 3));
+          const boostedS = Math.max(0.5, Number(nextSim.fsrsS || nextSim.interval || 2));
           sumWith += calcPowerLawRetention(dayOffset, boostedS);
         } else {
           sumWith += calcPowerLawRetention(info.elapsed + dayOffset, info.s);
@@ -7536,7 +7632,7 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
       let sumFocusBoost = 0;
       focusCards.forEach((c) => {
         const nextSim = calculateSchedule(c, 3, todayStr);
-        const boostedS = Math.max(3.0, Number(nextSim.interval || 3));
+        const boostedS = Math.max(0.5, Number(nextSim.fsrsS || nextSim.interval || 2));
         sumFocusBoost += calcPowerLawRetention(dayOffset, boostedS);
       });
 
@@ -7564,7 +7660,7 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
       <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#f59e0b;"></span>放置時の全体減衰</span>
       <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#16a34a;"></span>復習後の全体減衰</span>
       ${(dueTargetCards.length > 0 && dueTargetCards.length < sourceCards.length) ? '<span class="curve-legend-item"><span class="curve-line-swatch" style="background:#0284c7;"></span>本日対象カードの回復推移</span>' : ''}
-      <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#d97706;"></span>80%目標ライン</span>
+      <span class="curve-legend-item"><span class="curve-line-swatch" style="background:#d97706;"></span>${drPct}%目標ライン</span>
     `;
   }
 
@@ -7787,7 +7883,7 @@ function renderDueReviewView() {
 
   return `
     <div class="sr-hero-card">
-      <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:4px;">本日の分散学習スケジュール（FSRS）</div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:4px;">本日の分散学習スケジュール（FSRS-6・目標保持率 ${Math.round(getDesiredRetention() * 100)}%）</div>
       <div class="sr-hero-count">${dueList.length}<span>件</span></div>
       <div style="display:flex;justify-content:center;gap:10px;font-size:0.8rem;color:var(--text-sub);margin-bottom:10px;">
         <span>本日予定：<strong>${todayExactCount}件</strong></span>
@@ -8266,6 +8362,46 @@ function setupEventListeners() {
       }
     });
   }
+
+  function syncDesiredRetentionUI() {
+    const pct = Math.round(getDesiredRetention() * 100);
+    const slider = document.getElementById("desiredRetentionSlider");
+    const valEl = document.getElementById("desiredRetentionVal");
+    if (slider) slider.value = String(pct);
+    if (valEl) valEl.textContent = pct + "%";
+    document.querySelectorAll("[data-retention-preset]").forEach((btn) => {
+      const isAct = Number(btn.getAttribute("data-retention-preset")) === pct;
+      btn.classList.toggle("active-filter", isAct);
+    });
+  }
+  syncDesiredRetentionUI();
+
+  const drSlider = document.getElementById("desiredRetentionSlider");
+  if (drSlider) {
+    drSlider.addEventListener("input", () => {
+      const pct = clampVal(Number(drSlider.value || 90), 80, 95);
+      appState.desiredRetention = Math.round(pct) / 100;
+      syncDesiredRetentionUI();
+    });
+    drSlider.addEventListener("change", () => {
+      const pct = clampVal(Number(drSlider.value || 90), 80, 95);
+      appState.desiredRetention = Math.round(pct) / 100;
+      syncDesiredRetentionUI();
+      saveStateToDB();
+      renderApp();
+      showToast(`目標保持率を ${pct}% に設定しました`);
+    });
+  }
+  document.querySelectorAll("[data-retention-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pct = clampVal(Number(btn.getAttribute("data-retention-preset") || 90), 80, 95);
+      appState.desiredRetention = pct / 100;
+      syncDesiredRetentionUI();
+      saveStateToDB();
+      renderApp();
+      showToast(`目標保持率を ${pct}% に設定しました`);
+    });
+  });
 
   const rescueBtnEl = document.getElementById("rescueEfBtn");
   if (rescueBtnEl) {
@@ -9089,6 +9225,7 @@ function setupEventListeners() {
   const modal = document.getElementById("dataModal");
   document.getElementById("openDataModalBtn").addEventListener("click", () => {
     document.getElementById("confirmResetBox").style.display = "none";
+    if (typeof syncDesiredRetentionUI === "function") syncDesiredRetentionUI();
     modal.classList.add("open");
   });
   document.getElementById("closeDataModalBtn").addEventListener("click", () => {
@@ -9193,6 +9330,10 @@ function setupEventListeners() {
           if (parsed.userNotes && typeof parsed.userNotes === "object") appState.userNotes = parsed.userNotes;
           if (typeof parsed.adaptiveFocusEnabled === "boolean") appState.adaptiveFocusEnabled = parsed.adaptiveFocusEnabled;
           if (typeof parsed.burySiblingsEnabled === "boolean") appState.burySiblingsEnabled = parsed.burySiblingsEnabled;
+          if (typeof parsed.desiredRetention === "number" && !isNaN(parsed.desiredRetention)) {
+            appState.desiredRetention = clampVal(parsed.desiredRetention, 0.80, 0.95);
+          }
+          Object.values(appState.spacedCards).forEach((c) => ensureFsrsParams(c));
           await saveStateToDB();
           await loadStateFromDB();
           renderApp();
