@@ -6177,8 +6177,8 @@ function renderCardMiniCurveHtml(cardId) {
     svgInner += `<text x="${sX.toFixed(1)}" y="${yBot + 14}" font-size="8.5" font-weight="800" fill="#d97706" text-anchor="middle">次回(${plannedReviewDay}日)</text>`;
   }
 
-  svgInner += `<text x="2" y="${yTop + 4}" font-size="8.5" font-weight="700" fill="#64748b">100%</text>`;
-  svgInner += `<text x="4" y="${Number(yTarget) + 3}" font-size="8.5" font-weight="800" fill="#d97706">${drPct}%</text>`;
+  svgInner += `<text x="2" y="${yTop + 1}" font-size="8" font-weight="700" fill="#64748b">100%</text>`;
+  svgInner += `<text x="4" y="${Math.max(yTop + 11, Number(yTarget) + 3).toFixed(1)}" font-size="8" font-weight="800" fill="#d97706">${drPct}%</text>`;
   svgInner += `<text x="10" y="${yBot + 3}" font-size="8.5" font-weight="700" fill="#64748b">0%</text>`;
   svgInner += `<text x="${x0}" y="${yBot + 14}" font-size="8.5" font-weight="700" fill="#64748b">初回(0日)</text>`;
   if (currentCumulativeDay > 0) {
@@ -7492,8 +7492,8 @@ function buildForgettingCurveSvgAndForecast(todayStr) {
   svgInner += `<line x1="${x0}" y1="${y50}" x2="${x1}" y2="${y50}" stroke="#e2e8f0" stroke-width="1" />`;
   svgInner += `<line x1="${x0}" y1="${yBot}" x2="${x1}" y2="${yBot}" stroke="#e2e8f0" stroke-width="1" />`;
 
-  svgInner += `<text x="2" y="${yTop + 4}" font-size="9.5" font-weight="700" fill="#64748b">100%</text>`;
-  svgInner += `<text x="4" y="${Number(yTarget) + 3}" font-size="9.5" font-weight="800" fill="#d97706">${drPct}%</text>`;
+  svgInner += `<text x="2" y="${yTop + 2}" font-size="9" font-weight="700" fill="#64748b">100%</text>`;
+  svgInner += `<text x="4" y="${Math.max(yTop + 13, Number(yTarget) + 3).toFixed(1)}" font-size="9" font-weight="800" fill="#d97706">${drPct}%</text>`;
   svgInner += `<text x="6" y="${Number(y50) + 3}" font-size="9.5" font-weight="700" fill="#64748b">50%</text>`;
   svgInner += `<text x="12" y="${yBot + 3}" font-size="9.5" font-weight="700" fill="#64748b">0%</text>`;
 
