@@ -7792,11 +7792,14 @@ function estimateCardRetention(card, todayStr) {
   const info = getCardStabilityAndElapsed(card, todayStr);
   if (info.isLapsed && card.lastReviewedAt) {
     const acc = typeof card.lastBlankAccuracy === "number" ? card.lastBlankAccuracy : 0.4;
-    const baseR = 0.35 + acc * 0.33;
+    const baseR = Math.max(0.12, Math.min(0.85, acc));
     const rLapsed = baseR * fsrs6Retrievability(info.elapsed, Math.max(0.2, info.s));
-    return Math.max(0.05, Math.min(0.75, rLapsed));
+    return Math.max(0.05, Math.min(0.85, rLapsed));
   }
-  const r = fsrs6Retrievability(info.elapsed, info.s);
+  const passAcc = (typeof card.lastBlankAccuracy === "number" && card.lastBlankAccuracy > 0 && card.lastBlankAccuracy < 1)
+    ? Math.max(0.5, card.lastBlankAccuracy)
+    : 1.0;
+  const r = passAcc * fsrs6Retrievability(info.elapsed, info.s);
   return Math.max(0.05, Math.min(1.0, r));
 }
 
@@ -7860,9 +7863,15 @@ function renderCardMiniCurveHtml(cardId) {
       segS = (lastEv.grade === 1 || !lastEv.interval) ? 0.6 : Math.max(1.0, Number(lastEv.interval));
     }
     const isLapsedFinalNow = Boolean(isLastSeg && info.isLapsed);
-    const startPeak = isLapsedFinalNow
-      ? Math.min(0.75, Math.max(0.35, 0.35 + (typeof card.lastBlankAccuracy === "number" ? card.lastBlankAccuracy : 0.4) * 0.33))
-      : 1.0;
+    let startPeak = 1.0;
+    if (lastEv.grade === 1 || isLapsedFinalNow) {
+      const evAcc = typeof lastEv.blankAccuracy === "number"
+        ? lastEv.blankAccuracy
+        : (typeof card.lastBlankAccuracy === "number" ? card.lastBlankAccuracy : 0.4);
+      startPeak = Math.max(0.12, Math.min(0.85, evAcc));
+    } else if (typeof lastEv.blankAccuracy === "number" && lastEv.blankAccuracy > 0 && lastEv.blankAccuracy < 1) {
+      startPeak = Math.max(0.5, lastEv.blankAccuracy);
+    }
 
     segments.push({
       startDay,
@@ -7918,13 +7927,16 @@ function renderCardMiniCurveHtml(cardId) {
   // 2. 現在地から今後の減衰曲線（放置した場合の予測）
   const futurePts = [];
   const curBaseDay = currentCumulativeDay - info.elapsed;
+  const curPassAcc = (!info.isLapsed && typeof card.lastBlankAccuracy === "number" && card.lastBlankAccuracy > 0 && card.lastBlankAccuracy < 1)
+    ? Math.max(0.5, card.lastBlankAccuracy)
+    : 1.0;
   const futureSteps = 35;
   for (let i = 0; i <= futureSteps; i++) {
     const d = currentCumulativeDay + (i / futureSteps) * (totalHorizon - currentCumulativeDay);
     const dtFromLast = Math.max(0, d - curBaseDay);
     const r = info.isLapsed
       ? (rNow * calcPowerLawRetention(d - currentCumulativeDay, 0.5))
-      : calcPowerLawRetention(dtFromLast, info.s);
+      : Math.max(0.05, Math.min(1.0, curPassAcc * calcPowerLawRetention(dtFromLast, info.s)));
     const px = x0 + (d / totalHorizon) * w;
     const py = yBot - r * h;
     futurePts.push((i === 0 ? "M " : "L ") + px.toFixed(1) + " " + py.toFixed(1));
