@@ -2555,6 +2555,159 @@
       border-left: 4px solid #06b6d4;
     }
 
+
+    /* ヘッダー・スマホ版レイアウト最適化 */
+    .brand-sub {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hide-xs { display: inline; }
+
+    @media (max-width: 640px) {
+      .hide-xs { display: none; }
+      .header-top {
+        padding: 7px 10px;
+        gap: 8px;
+      }
+      .brand-wrap {
+        gap: 7px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .brand-title {
+        font-size: 0.92rem;
+        line-height: 1.2;
+      }
+      .header-actions {
+        gap: 5px;
+        flex: 0 0 auto;
+      }
+      .progress-pill {
+        font-size: 0.72rem;
+        padding: 3px 8px;
+      }
+      .sync-pill {
+        height: 28px;
+        padding: 0 8px;
+        font-size: 0.7rem;
+        gap: 4px;
+      }
+      .sync-dot {
+        width: 7px;
+        height: 7px;
+      }
+      .gear-btn {
+        width: 32px;
+        height: 32px;
+      }
+      .gear-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+      .subject-bar {
+        padding: 0 10px 7px;
+        gap: 5px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .subject-bar::-webkit-scrollbar,
+      .step-nav::-webkit-scrollbar {
+        display: none;
+      }
+      .subj-tab {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+        border-radius: 999px;
+      }
+      .subj-order-btn {
+        padding: 5px 8px;
+        font-size: 0.74rem;
+      }
+      .main-container {
+        padding: 8px 10px 28px;
+      }
+      .mode-toolbar {
+        padding: 8px 10px;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .mode-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .mode-btn {
+        padding: 7px 6px;
+        font-size: 0.78rem;
+        text-align: center;
+      }
+      .bulk-controls {
+        width: 100%;
+        gap: 5px;
+      }
+      .bulk-controls .bulk-btn,
+      .bulk-controls .more-filters-btn {
+        padding: 5px 9px;
+        font-size: 0.74rem;
+      }
+      .step-nav {
+        padding-bottom: 4px;
+        margin-bottom: 10px;
+        gap: 5px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .step-pill {
+        padding: 5px 10px;
+        font-size: 0.76rem;
+      }
+      .step-header {
+        padding: 10px 12px;
+      }
+      .step-body {
+        padding: 10px;
+      }
+      .study-card {
+        padding: 11px;
+        margin-bottom: 10px;
+      }
+      .clause-box {
+        padding: 9px 11px;
+        font-size: 0.9rem;
+        line-height: 1.72;
+      }
+      .matrix-table {
+        min-width: 720px;
+        font-size: 0.8rem;
+      }
+      .matrix-table th,
+      .matrix-table td {
+        padding: 8px 9px;
+        line-height: 1.55;
+      }
+      .quiz-option {
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+      .due-hero {
+        padding: 16px 12px;
+      }
+      dialog.settings-dialog {
+        width: calc(100vw - 16px);
+        max-height: 90dvh;
+        border-radius: 16px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -11037,10 +11190,10 @@ function updateHeaderAndTabs() {
     const cur = statsMap[appState.activeSubject];
     const shortName = appState.activeSubject === "art" ? "図工" : SUBJECT_DATA[appState.activeSubject].name;
     const m4 = cur.mastered4cItems > 0 ? `・4択 ${cur.mastered4cItems}` : "";
-    pill.textContent = `${shortName} 完全 ${cur.masteredItems}${m4}/${cur.totalItems}`;
+    pill.innerHTML = `<span class="hide-xs">${shortName} 完全 </span>${cur.masteredItems}<span class="hide-xs">${m4}</span>/${cur.totalItems}`;
   } else {
     const m4 = totalMastered4c > 0 ? `・4択 ${totalMastered4c}` : "";
-    pill.textContent = `全体 完全 ${totalMastered}${m4}/${totalItems}`;
+    pill.innerHTML = `<span class="hide-xs">全体 完全 </span>${totalMastered}<span class="hide-xs">${m4}</span>/${totalItems}`;
   }
 
   // 本日の復習バッジ
