@@ -440,182 +440,6 @@
     }
 
     /* AI機能ボタン & モーダル内スタイル */
-    .ai-accent-btn {
-      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
-      color: #ffffff !important;
-      border-color: #2563eb !important;
-      font-weight: 700 !important;
-    }
-    .ai-accent-btn:hover {
-      filter: brightness(1.06);
-    }
-    .card-act-btn.ai-quiz-btn {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-      color: #1d4ed8;
-      font-weight: 700;
-    }
-    .card-act-btn.ai-quiz-btn:hover {
-      background: #dbeafe;
-    }
-    .ai-fsrs-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #1e40af;
-      cursor: pointer;
-      user-select: none;
-    }
-    .ai-fsrs-toggle input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .ai-loading-box {
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--text-sub);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .ai-spinner {
-      width: 28px;
-      height: 28px;
-      margin: 0 auto 10px;
-      border: 3px solid #dbeafe;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: aiSpin 0.8s linear infinite;
-    }
-    @keyframes aiSpin { to { transform: rotate(360deg); } }
-
-    .ai-coach-kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .ai-coach-kpi {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      text-align: center;
-    }
-    .ai-coach-kpi-num {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .ai-coach-kpi-lbl {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-    .ai-coach-headline {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #1e3a8a;
-      line-height: 1.5;
-    }
-    .ai-coach-overview {
-      font-size: 0.84rem;
-      line-height: 1.65;
-      color: var(--text-sub);
-    }
-    .ai-rec-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .ai-rec-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .ai-rec-rank {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      flex: none;
-    }
-    .ai-rec-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .ai-rec-reason {
-      font-size: 0.82rem;
-      color: var(--text-sub);
-      line-height: 1.55;
-    }
-    .ai-rec-tip {
-      font-size: 0.8rem;
-      color: #1e40af;
-      background: #f8fafc;
-      border-left: 3px solid var(--primary);
-      padding: 6px 9px;
-      border-radius: 0 6px 6px 0;
-      line-height: 1.5;
-    }
-    .ai-rec-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-    .ai-quiz-q-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .ai-quiz-stem {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-size: 0.92rem;
-      font-weight: 700;
-      line-height: 1.65;
-      color: var(--text);
-    }
-    .ai-quiz-fsrs-note {
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .ai-quiz-fsrs-note.is-again {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #991b1b;
-    }
 
     .brand-title {
       font-size: 1.02rem;
@@ -2850,30 +2674,6 @@
       </details>
 
       <details class="set-sec">
-        <summary>✨ AI設定（Gemini API）</summary>
-        <div class="set-sec-body">
-          <div class="set-field">
-            <label for="aiApiKey">Gemini API Key</label>
-            <input type="password" id="aiApiKey" class="set-input" autocomplete="off" placeholder="AIzaSy...">
-          </div>
-          <div class="set-field">
-            <label for="aiModelInput">使用モデル</label>
-            <input type="text" id="aiModelInput" class="set-input" autocomplete="off" value="gemini-3.5-flash">
-          </div>
-          <div class="model-preset-list">
-            <button type="button" class="model-preset-btn" data-ai-model="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量）</button>
-            <button type="button" class="model-preset-btn is-active" data-ai-model="gemini-3.5-flash">gemini-3.5-flash（標準）</button>
-            <button type="button" class="model-preset-btn" data-ai-model="gemini-3.8-flash">gemini-3.8-flash（高精度）</button>
-          </div>
-          <div class="set-btn-row">
-            <button type="button" id="aiSaveBtn" class="set-primary-btn">AI設定を保存</button>
-            <button type="button" id="aiTestBtn" class="set-ghost-btn">接続テスト</button>
-          </div>
-          <div id="aiStatusMsg" class="set-status"></div>
-        </div>
-      </details>
-
-      <details class="set-sec">
         <summary>🧠 FSRS-6 学習設定</summary>
         <div class="set-sec-body">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -2923,42 +2723,6 @@
     </div>
     <div class="dlg-footer">
       <button type="button" id="closeDataModalFooterBtn" class="set-ghost-btn">閉じる</button>
-    </div>
-  </dialog>
-
-  <dialog id="aiQuizDialog" class="settings-dialog ai-dialog" aria-labelledby="aiQuizDialogTitle">
-    <div class="dlg-header">
-      <h2 id="aiQuizDialogTitle" class="dlg-title">✨ AIオリジナル4択・ひっかけ問題</h2>
-      <button type="button" id="closeAiQuizBtn" class="dlg-close-x" aria-label="閉じる">×</button>
-    </div>
-    <div class="dlg-body">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="aiQuizTargetBadge" class="source-tag honsoku">対象カード</span>
-        <label class="ai-fsrs-toggle">
-          <input type="checkbox" id="aiQuizFsrsToggle" checked>
-          <span>回答を分散学習（FSRS-6）に反映</span>
-        </label>
-      </div>
-      <div id="aiQuizBody"></div>
-    </div>
-    <div class="dlg-footer">
-      <button type="button" id="aiQuizRegenBtn" class="set-ghost-btn" style="display:none;">別の3問を作成</button>
-      <button type="button" id="closeAiQuizFooterBtn" class="set-ghost-btn">閉じる</button>
-    </div>
-  </dialog>
-
-  <dialog id="aiCoachDialog" class="settings-dialog ai-dialog" aria-labelledby="aiCoachDialogTitle">
-    <div class="dlg-header">
-      <h2 id="aiCoachDialogTitle" class="dlg-title">✨ AI弱点分析・優先学習コーチ</h2>
-      <button type="button" id="closeAiCoachBtn" class="dlg-close-x" aria-label="閉じる">×</button>
-    </div>
-    <div class="dlg-body">
-      <div id="aiCoachKpiRow" class="ai-coach-kpi-row"></div>
-      <div id="aiCoachBody"></div>
-    </div>
-    <div class="dlg-footer">
-      <button type="button" id="aiCoachRefreshBtn" class="set-primary-btn" style="flex:0 0 auto;">✨ 再分析</button>
-      <button type="button" id="closeAiCoachFooterBtn" class="set-ghost-btn">閉じる</button>
     </div>
   </dialog>
 
@@ -11464,7 +11228,6 @@ function renderStepsView(subj) {
                 </span>
               </div>
               <div class="card-ctrl-right">
-                <button type="button" class="card-act-btn ai-quiz-btn" data-ai-quiz-card="${it.id}" title="このカードからAIオリジナル4択問題を作成">✨ AI4択</button>
                 <button type="button" class="card-act-btn" data-card-bulk="hide" data-card-id="${it.id}">隠す</button>
                 <button type="button" class="card-act-btn" data-card-bulk="show" data-card-id="${it.id}">表示</button>
                 ${(!isTesting && appState.undoStack.length > 0 && appState.undoStack[appState.undoStack.length - 1].cardId === it.id) ? `<button type="button" class="card-act-btn" id="btnUndoReviewGrade" title="直前の採点をやり直す">↩ やり直す</button>` : ""}
@@ -11661,7 +11424,6 @@ function renderQuizView() {
           <button type="button" class="ctrl-btn ${appState.quizCategoryFilter === "practice_trap" ? "active-filter" : ""}" data-quiz-cat="practice_trap">実践・ひっかけ</button>
           <button type="button" class="ctrl-btn ${appState.quizFilter === "all" ? "active-filter" : ""}" data-quiz-filter="all">全問題</button>
           <button type="button" class="ctrl-btn ${appState.quizFilter === "unmastered" ? "active-filter" : ""}" data-quiz-filter="unmastered">未正解のみ</button>
-          <button type="button" class="ctrl-btn ai-accent-btn" data-ai-quiz-subj="${appState.activeSubject}">✨ AIひっかけ問題</button>
         </div>
       </div>
 
@@ -11724,10 +11486,7 @@ function renderOverviewDashboard() {
     <div class="overview-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div style="font-size:0.98rem;font-weight:800;color:var(--text);">総則＋全10教科</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="ctrl-btn ai-accent-btn" data-open-ai-coach="1" style="font-size:0.78rem;padding:5px 11px;">✨ AI弱点コーチ</button>
-          <button type="button" class="ctrl-btn" data-open-order-modal="1" style="font-size:0.78rem;padding:4px 10px;">↕ 並び替え</button>
-        </div>
+        <button type="button" class="ctrl-btn" data-open-order-modal="1" style="font-size:0.78rem;padding:4px 10px;">↕ 並び替え</button>
       </div>
       <div style="font-size:0.82rem;color:var(--text-sub);display:flex;flex-wrap:wrap;gap:14px;margin-top:2px;">
         <span>習得 <strong>${allMastered} / ${allItems}</strong>（${totalPct}%）</span>
@@ -12195,10 +11954,7 @@ function renderDueReviewView() {
 
   return `
     <div class="sr-hero-card">
-      <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-        <div style="font-size:0.8rem;font-weight:800;color:var(--primary);">本日の分散学習スケジュール（FSRS-6・目標保持率 ${Math.round(getDesiredRetention() * 100)}%）</div>
-        <button type="button" class="ctrl-btn ai-accent-btn" data-open-ai-coach="1" style="font-size:0.75rem;padding:4px 10px;">✨ AI弱点コーチ</button>
-      </div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:4px;">本日の分散学習スケジュール（FSRS-6・目標保持率 ${Math.round(getDesiredRetention() * 100)}%）</div>
       <div class="sr-hero-count">${dueList.length}<span>件</span></div>
       <div style="display:flex;justify-content:center;gap:10px;font-size:0.8rem;color:var(--text-sub);margin-bottom:10px;">
         <span>本日予定：<strong>${todayExactCount}件</strong></span>
@@ -13200,11 +12956,13 @@ function setupEventListeners() {
       const rem = targets.length % days;
       const dayCounts = [];
       let cursor = 0;
+      const spreadModIso = new Date().toISOString();
       for (let d = 0; d < days; d++) {
         const cap = base + (d < rem ? 1 : 0);
         const dateStr = addDaysToDateString(todayStr, d);
         for (let k = 0; k < cap && cursor < targets.length; k++, cursor++) {
           targets[cursor].nextReviewDate = dateStr;
+          targets[cursor].scheduleModifiedAt = spreadModIso;
         }
         dayCounts.push(cap);
       }
@@ -13239,8 +12997,10 @@ function setupEventListeners() {
         if (v && v.nextReviewDate) snap[k] = v.nextReviewDate;
       });
       appState.scheduleUndoSnapshot = snap;
+      const pullModIso = new Date().toISOString();
       picked.forEach((c) => {
         c.nextReviewDate = todayStr;
+        c.scheduleModifiedAt = pullModIso;
       });
       saveStateToDB();
       renderApp();
@@ -13251,8 +13011,12 @@ function setupEventListeners() {
     if (e.target.closest("#btnUndoSchedule")) {
       const snap = appState.scheduleUndoSnapshot;
       if (snap) {
+        const undoModIso = new Date().toISOString();
         Object.entries(snap).forEach(([k, dt]) => {
-          if (appState.spacedCards[k]) appState.spacedCards[k].nextReviewDate = dt;
+          if (appState.spacedCards[k]) {
+            appState.spacedCards[k].nextReviewDate = dt;
+            appState.spacedCards[k].scheduleModifiedAt = undoModIso;
+          }
         });
         appState.scheduleUndoSnapshot = null;
         saveStateToDB();
@@ -13826,20 +13590,17 @@ function moveSubjectOrder(fromIdx, toIdx) {
 
 
 /* =========================================================
- * ☁️ Firebase REST API クラウド同期 & ✨ AI機能（4択生成・弱点コーチ）
+ * ☁️ Firebase REST API クラウド同期
  * ========================================================= */
 (function () {
   const FB_CFG_KEY = "shidoyoryo_fb_config_v1";
   const FB_META_KEY = "shidoyoryo_fb_sync_meta_v1";
-  const AI_CFG_KEY = "shidoyoryo_ai_config_v1";
-  const AI_DEFAULT_MODEL = "gemini-3.5-flash";
   const APP_NAMESPACE = "shidoyoryo_study";
 
   let syncState = "local"; // local | syncing | synced | pending | offline
   let suppressPush = false;
   let pushTimer = null;
   let syncInFlight = false;
-  let lastCoachCache = null;
 
   function cleanConfigStr(val) {
     return String(val || "")
@@ -13879,27 +13640,6 @@ function moveSubjectOrder(fromIdx, toIdx) {
     try {
       localStorage.setItem(FB_META_KEY, JSON.stringify(meta || {}));
     } catch (e) {}
-  }
-
-  function loadAiConfig() {
-    try {
-      const raw = localStorage.getItem(AI_CFG_KEY);
-      if (raw) {
-        const cfg = JSON.parse(raw);
-        return {
-          apiKey: cleanConfigStr(cfg.apiKey || ""),
-          model: cleanConfigStr(cfg.model || "") || AI_DEFAULT_MODEL
-        };
-      }
-    } catch (e) {}
-    return { apiKey: "", model: AI_DEFAULT_MODEL };
-  }
-
-  function saveAiConfig(cfg) {
-    localStorage.setItem(AI_CFG_KEY, JSON.stringify({
-      apiKey: cleanConfigStr(cfg.apiKey || ""),
-      model: cleanConfigStr(cfg.model || "") || AI_DEFAULT_MODEL
-    }));
   }
 
   function setSyncStatus(state, detailMsg) {
@@ -14062,23 +13802,39 @@ function moveSubjectOrder(fromIdx, toIdx) {
     };
   }
 
-  function mergeSpacedCards(localCards, remoteCards) {
+  function mergeSpacedCards(localCards, remoteCards, remoteDocIsNewer = false) {
     const merged = { ...(localCards || {}) };
     Object.keys(remoteCards || {}).forEach((cardId) => {
       const r = remoteCards[cardId];
       const l = merged[cardId];
       if (!r || typeof r !== "object") return;
       if (!l || typeof l !== "object") {
-        merged[cardId] = r;
+        merged[cardId] = { ...r };
         return;
       }
-      const lTime = l.lastReviewedAt ? Date.parse(l.lastReviewedAt) || 0 : 0;
-      const rTime = r.lastReviewedAt ? Date.parse(r.lastReviewedAt) || 0 : 0;
+      const lRev = l.lastReviewedAt ? Date.parse(l.lastReviewedAt) || 0 : 0;
+      const rRev = r.lastReviewedAt ? Date.parse(r.lastReviewedAt) || 0 : 0;
       const lLen = Array.isArray(l.reviewHistory) ? l.reviewHistory.length : 0;
       const rLen = Array.isArray(r.reviewHistory) ? r.reviewHistory.length : 0;
-      if (rTime > lTime || (rTime === lTime && rLen > lLen)) {
-        merged[cardId] = r;
+      const rWinsReview = rRev > lRev || (rRev === lRev && rLen > lLen);
+      const base = rWinsReview ? { ...r } : { ...l };
+
+      // 均等化・先取り・元に戻す等の予定変更タイムスタンプを独立して比較し、最新予定を確実に採用
+      const lMod = l.scheduleModifiedAt ? Date.parse(l.scheduleModifiedAt) || 0 : 0;
+      const rMod = r.scheduleModifiedAt ? Date.parse(r.scheduleModifiedAt) || 0 : 0;
+      const lSchedTs = Math.max(lRev, lMod);
+      const rSchedTs = Math.max(rRev, rMod);
+      if (rSchedTs > lSchedTs) {
+        base.nextReviewDate = r.nextReviewDate;
+        if (r.scheduleModifiedAt) base.scheduleModifiedAt = r.scheduleModifiedAt;
+      } else if (lSchedTs > rSchedTs) {
+        base.nextReviewDate = l.nextReviewDate;
+        if (l.scheduleModifiedAt) base.scheduleModifiedAt = l.scheduleModifiedAt;
+      } else if (remoteDocIsNewer && r.nextReviewDate && r.nextReviewDate !== l.nextReviewDate) {
+        base.nextReviewDate = r.nextReviewDate;
+        if (r.scheduleModifiedAt) base.scheduleModifiedAt = r.scheduleModifiedAt;
       }
+      merged[cardId] = base;
     });
     return merged;
   }
@@ -14128,7 +13884,8 @@ function moveSubjectOrder(fromIdx, toIdx) {
         ]);
 
         if (rSpaced && rSpaced.payload && rSpaced.payload.spacedCards) {
-          const mergedCards = mergeSpacedCards(appState.spacedCards, rSpaced.payload.spacedCards);
+          const spacedRemoteIsNewer = !localUpdatedAt || Boolean(rSpaced.updatedAt && rSpaced.updatedAt > localUpdatedAt);
+          const mergedCards = mergeSpacedCards(appState.spacedCards, rSpaced.payload.spacedCards, spacedRemoteIsNewer);
           Object.values(mergedCards).forEach((c) => ensureFsrsParams(c));
           appState.spacedCards = mergedCards;
           const nextMastery = { ...(appState.mastery || {}), ...(rSpaced.payload.mastery || {}) };
@@ -14249,611 +14006,8 @@ function moveSubjectOrder(fromIdx, toIdx) {
     const syncNowBtn = document.getElementById("fbSyncNowBtn");
     if (syncNowBtn) syncNowBtn.style.display = fb ? "inline-block" : "none";
 
-    const ai = loadAiConfig();
-    setVal("aiApiKey", ai.apiKey);
-    setVal("aiModelInput", ai.model || AI_DEFAULT_MODEL);
-    syncAiModelButtons(ai.model || AI_DEFAULT_MODEL);
   }
   window.__shidoRefreshSettingsUI = refreshSettingsUI;
-
-  function syncAiModelButtons(modelName) {
-    document.querySelectorAll("[data-ai-model]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.getAttribute("data-ai-model") === modelName);
-    });
-  }
-
-  // Gemini API 共通呼び出し（35秒タイムアウト付き）
-  async function callGeminiJson(promptText, timeoutMs = 35000) {
-    const ai = loadAiConfig();
-    if (!ai.apiKey) {
-      throw new Error("設定から Gemini API Key を登録してください");
-    }
-    const model = ai.model || AI_DEFAULT_MODEL;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(ai.apiKey)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let res;
-    try {
-      res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: promptText }] }],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 2048,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-    } catch (e) {
-      clearTimeout(timer);
-      if (e && e.name === "AbortError") {
-        throw new Error("AIの応答がタイムアウトしました（35秒）。もう一度お試しいただくか、設定で軽量モデル（gemini-3.5-flash-lite）をお試しください。");
-      }
-      throw e;
-    }
-    clearTimeout(timer);
-    if (res.status === 503) {
-      throw new Error("現在AIサーバーが混雑しています（503）。少し待つか、軽量モデル（gemini-3.5-flash-lite）をお試しください。");
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data && data.error && data.error.message ? data.error.message : `HTTP ${res.status}`;
-      throw new Error(`Gemini APIエラー: ${msg}`);
-    }
-    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-      ? data.candidates[0].content.parts.map((p) => p.text || "").join("")
-      : "";
-    if (!text) throw new Error("AIから有効な応答が得られませんでした");
-    const cleaned = text.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "");
-    try {
-      return JSON.parse(cleaned);
-    } catch (_) {
-      const s = cleaned.indexOf("{");
-      const e = cleaned.lastIndexOf("}");
-      if (s !== -1 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
-      throw new Error("AIの応答形式を解析できませんでした。もう一度お試しください。");
-    }
-  }
-
-  // カード検索ヘルパー
-  function findCardMetaById(cardId) {
-    for (const sKey of Object.keys(SUBJECT_DATA)) {
-      const subj = SUBJECT_DATA[sKey];
-      for (const st of subj.steps) {
-        for (const it of st.items) {
-          if (it.id === cardId) {
-            return { subjectKey: sKey, subjectName: subj.name, stepId: st.stepId, stepTitle: st.title, item: it };
-          }
-        }
-      }
-    }
-    return null;
-  }
-
-  function stripBlankMarkup(raw) {
-    return String(raw || "")
-      .replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g, "$2")
-      .replace(/\[\[([^|[\]]+)\|([^\[\]]+)\]\]/g, "$2")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function extractCardPlainText(item) {
-    const chunks = [];
-    if (item.title) chunks.push(`タイトル: ${item.title}`);
-    if (item.sourceLabel) chunks.push(`出典: ${item.sourceLabel}`);
-    if (item.body) chunks.push(stripBlankMarkup(item.body));
-    if (Array.isArray(item.clauses)) {
-      item.clauses.forEach((cl) => {
-        if (typeof cl === "string") chunks.push(stripBlankMarkup(cl));
-        else if (cl && (cl.text || cl.content)) chunks.push(stripBlankMarkup(cl.text || cl.content));
-      });
-    }
-    if (Array.isArray(item.points)) {
-      item.points.forEach((pt) => {
-        if (typeof pt === "string") chunks.push(stripBlankMarkup(pt));
-        else if (pt && pt.text) chunks.push(stripBlankMarkup(pt.text));
-      });
-    }
-    if (item.note) chunks.push(`補足: ${stripBlankMarkup(item.note)}`);
-    return chunks.join("\n").slice(0, 1800);
-  }
-
-  // FSRS-6 静かな反映（AIモーダルを閉じずに分散学習を進行させる）
-  function applySilentFsrsGrade(cardId, grade) {
-    const meta = findCardMetaById(cardId);
-    if (!meta) return null;
-    const c = getCardRecord(cardId, meta.subjectKey, meta.item.title);
-    const todayStr = getLocalDateString();
-    const res = calculateSchedule(c, grade, todayStr, true, true);
-    if (!Array.isArray(c.reviewHistory)) c.reviewHistory = [];
-    if (!c.firstLearnedDate) c.firstLearnedDate = todayStr;
-
-    c.repetition = res.repetition;
-    c.interval = res.interval;
-    c.efactor = res.efactor;
-    c.fsrsD = res.fsrsD;
-    c.fsrsS = res.fsrsS;
-    c.nextReviewDate = res.nextReviewDate;
-    c.lastScore = res.lastScore;
-    c.lastReviewedAt = res.lastReviewedAt;
-    c.preLapseInterval = res.preLapseInterval;
-    c.lapsedTodayDate = res.lapsedTodayDate;
-    c.lapsedHighAcc = res.lapsedHighAcc;
-
-    c.reviewHistory.push({
-      date: todayStr,
-      timestamp: res.lastReviewedAt,
-      grade: grade,
-      interval: res.interval,
-      fsrsS: res.fsrsS,
-      repetition: res.repetition,
-      efactor: res.efactor,
-      blankAccuracy: grade === 1 ? 0.0 : 1.0,
-      source: "ai_4choice"
-    });
-    if (c.reviewHistory.length > 100) c.reviewHistory = c.reviewHistory.slice(-100);
-
-    if (grade === 1) {
-      c.status = "learning";
-      appState.mastery[cardId] = false;
-    } else if (c.status === "mastered") {
-      appState.mastery[cardId] = true;
-    } else if (grade >= 3 && (c.interval >= 7 || c.repetition >= 2)) {
-      c.status = "mastered_4choice";
-      appState.mastery[cardId] = false;
-    } else {
-      c.status = "learning";
-      appState.mastery[cardId] = false;
-    }
-
-    saveStateToDB();
-    renderApp();
-    return { grade, interval: res.interval, nextReviewDate: res.nextReviewDate };
-  }
-
-  /* -------------------------------------------------------
-   * オプション2: ✨ AIオリジナル4択・ひっかけ問題（FSRS-6連動）
-   * ------------------------------------------------------- */
-  let aiQuizCtx = null;
-
-  function renderAiQuizBody() {
-    const bodyEl = document.getElementById("aiQuizBody");
-    const regenBtn = document.getElementById("aiQuizRegenBtn");
-    if (!bodyEl || !aiQuizCtx) return;
-
-    if (aiQuizCtx.loading) {
-      if (regenBtn) regenBtn.style.display = "none";
-      bodyEl.innerHTML = `<div class="ai-loading-box"><div class="ai-spinner"></div>指導要領の原文をもとに、本試験レベルのひっかけ4択問題を作成中...（<span id="aiQuizElapsedSec">0秒</span>）</div>`;
-      return;
-    }
-    if (aiQuizCtx.error) {
-      if (regenBtn) regenBtn.style.display = "inline-block";
-      bodyEl.innerHTML = `<div class="set-status is-err" style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;">${escapeHtml(aiQuizCtx.error)}</div>`;
-      return;
-    }
-
-    if (regenBtn) regenBtn.style.display = "inline-block";
-    const qs = aiQuizCtx.questions || [];
-    if (qs.length === 0) {
-      bodyEl.innerHTML = `<div class="ai-loading-box">問題を生成できませんでした。再試行してください。</div>`;
-      return;
-    }
-
-    if (aiQuizCtx.index >= qs.length) {
-      const okCount = qs.filter((q) => q.userChoice === q.answerIndex).length;
-      const fsrsSummary = aiQuizCtx.fsrsLog && aiQuizCtx.fsrsLog.length > 0
-        ? `<div class="ai-quiz-fsrs-note">🧠 分散学習（FSRS-6）に反映済み：${aiQuizCtx.fsrsLog.map((x) => escapeHtml(x)).join(" / ")}</div>`
-        : "";
-      bodyEl.innerHTML = `
-        <div style="text-align:center;padding:18px 8px;display:flex;flex-direction:column;gap:10px;align-items:center;">
-          <div style="font-size:1.35rem;font-weight:800;color:var(--primary);">${okCount} / ${qs.length} 問正解</div>
-          ${fsrsSummary}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-            <button type="button" class="set-primary-btn" id="aiQuizRetryNewBtn" style="flex:0 0 auto;">✨ 新しい3問に挑戦</button>
-          </div>
-        </div>
-      `;
-      const retryBtn = document.getElementById("aiQuizRetryNewBtn");
-      if (retryBtn) retryBtn.addEventListener("click", () => startAiQuizGeneration(aiQuizCtx.mode, aiQuizCtx.targetId));
-      return;
-    }
-
-    const q = qs[aiQuizCtx.index];
-    const answered = typeof q.userChoice === "number";
-    const optsHtml = (q.options || []).map((opt, idx) => {
-      let cls = "quiz-opt-btn";
-      if (answered) {
-        if (idx === q.answerIndex) cls += " correct";
-        else if (idx === q.userChoice) cls += " wrong";
-      }
-      return `<button type="button" class="${cls}" data-ai-q-opt="${idx}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
-    }).join("");
-
-    let fbHtml = "";
-    if (answered) {
-      const isOk = q.userChoice === q.answerIndex;
-      const fsrsHtml = q.fsrsNote
-        ? `<div class="ai-quiz-fsrs-note ${isOk ? "" : "is-again"}">${escapeHtml(q.fsrsNote)}</div>`
-        : "";
-      fbHtml = `
-        <div class="quiz-feedback">
-          <div style="font-weight:800;color:${isOk ? "var(--success)" : "var(--danger)"};margin-bottom:6px;">
-            ${isOk ? "✓ 正解！" : "✕ 不正解"}
-          </div>
-          <div>${escapeHtml(q.explanation || "")}</div>
-          ${fsrsHtml}
-          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-            <button type="button" class="set-primary-btn" id="aiQuizNextBtn" style="flex:0 0 auto;">
-              ${aiQuizCtx.index + 1 < qs.length ? "次の問題へ →" : "結果を見る"}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    bodyEl.innerHTML = `
-      <div class="ai-quiz-q-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="step-badge">問題 ${aiQuizCtx.index + 1} / ${qs.length}</span>
-          ${q.trapPoint ? `<span class="quiz-cat-badge is-trap">${escapeHtml(q.trapPoint)}</span>` : ""}
-        </div>
-        <div class="ai-quiz-stem">${escapeHtml(q.question || "")}</div>
-        <div class="quiz-options">${optsHtml}</div>
-        ${fbHtml}
-      </div>
-    `;
-
-    bodyEl.querySelectorAll("[data-ai-q-opt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (typeof q.userChoice === "number") return;
-        const chosen = Number(btn.getAttribute("data-ai-q-opt"));
-        q.userChoice = chosen;
-        const isOk = chosen === q.answerIndex;
-        const fsrsOn = Boolean(document.getElementById("aiQuizFsrsToggle") && document.getElementById("aiQuizFsrsToggle").checked);
-
-        if (fsrsOn && q.cardId) {
-          if (aiQuizCtx.mode === "subject") {
-            // 教科モード：各問題が別カード紐づきなので1問ごとに即反映
-            const res = applySilentFsrsGrade(q.cardId, isOk ? 3 : 1);
-            if (res) {
-              const lbl = res.grade === 1 ? "本日再確認" : `次回 ${res.interval}日後`;
-              q.fsrsNote = `🧠 分散学習（FSRS-6）に反映：${res.grade === 1 ? "✕ 要再確認" : "◯ 良好"}（${lbl}）`;
-              aiQuizCtx.fsrsLog.push(`${q.cardTitle || "カード"}→${lbl}`);
-            }
-          } else if (aiQuizCtx.index === qs.length - 1) {
-            // 単一カードモード：3問終了時点で全問正解ならGood(3)、1問でも誤答ならAgain(1)で1回反映
-            const allOk = qs.every((item) => item.userChoice === item.answerIndex);
-            const res = applySilentFsrsGrade(q.cardId, allOk ? 3 : 1);
-            if (res) {
-              const lbl = res.grade === 1 ? "本日再確認" : `次回 ${res.interval}日後`;
-              q.fsrsNote = `🧠 3問の結果を分散学習（FSRS-6）に反映：${allOk ? "全問正解 → ◯ 良好" : "誤答あり → ✕ 要再確認"}（${lbl}）`;
-              aiQuizCtx.fsrsLog.push(`${allOk ? "◯ 良好" : "✕ 要再確認"}（${lbl}）`);
-            }
-          } else {
-            q.fsrsNote = isOk
-              ? "🧠 3問終了時に分散学習（FSRS-6）へまとめて反映されます"
-              : "🧠 誤答を記録しました（3問終了時にFSRS-6へ「要再確認」として反映されます）";
-          }
-        }
-        renderAiQuizBody();
-      });
-    });
-
-    const nextBtn = document.getElementById("aiQuizNextBtn");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        aiQuizCtx.index++;
-        renderAiQuizBody();
-      });
-    }
-  }
-
-  async function startAiQuizGeneration(mode, targetId) {
-    const dlg = document.getElementById("aiQuizDialog");
-    const badge = document.getElementById("aiQuizTargetBadge");
-    if (!dlg) return;
-
-    let sourceCards = [];
-    if (mode === "card") {
-      const meta = findCardMetaById(targetId);
-      if (!meta) return;
-      sourceCards = [meta];
-      if (badge) badge.textContent = `${meta.subjectName}｜${meta.item.title}`;
-    } else {
-      const subj = SUBJECT_DATA[targetId];
-      if (!subj) return;
-      const todayStr = getLocalDateString();
-      const allCards = [];
-      subj.steps.forEach((st) => {
-        st.items.forEach((it) => {
-          const rec = getCardRecord(it.id, targetId, it.title);
-          const leech = getCardLeechBlanks(it.id).length;
-          const isDue = Boolean(rec.nextReviewDate && rec.nextReviewDate <= todayStr);
-          const score = (isDue ? 50 : 0) + leech * 15 + (rec.status === "learning" ? 20 : rec.status === "unlearned" ? 10 : 0) + Math.random() * 8;
-          allCards.push({ subjectKey: targetId, subjectName: subj.name, stepId: st.stepId, stepTitle: st.title, item: it, score });
-        });
-      });
-      allCards.sort((a, b) => b.score - a.score);
-      sourceCards = allCards.slice(0, 3);
-      if (badge) badge.textContent = `${subj.name}｜弱点・復習優先カード3選`;
-    }
-
-    aiQuizCtx = { mode, targetId, loading: true, error: "", questions: [], index: 0, fsrsLog: [] };
-    if (!dlg.open) dlg.showModal();
-    renderAiQuizBody();
-    const quizStartTs = Date.now();
-    const quizElapsedTimer = setInterval(() => {
-      if (!aiQuizCtx || !aiQuizCtx.loading) { clearInterval(quizElapsedTimer); return; }
-      const el = document.getElementById("aiQuizElapsedSec");
-      if (el) el.textContent = `${Math.floor((Date.now() - quizStartTs) / 1000)}秒`;
-    }, 1000);
-
-    const materialText = sourceCards.map((m, i) => {
-      return `【素材${i + 1} / cardId=${m.item.id}】\n教科: ${m.subjectName}\n${extractCardPlainText(m.item)}`;
-    }).join("\n\n");
-
-    const prompt = [
-      "あなたは小学校教員資格認定試験（小学校学習指導要領）の出題作成者です。",
-      "以下の学習素材のみを根拠に、本試験レベルの4択ひっかけ問題をちょうど3問作成してください。",
-      mode === "subject"
-        ? "各素材（3枚）から1問ずつ作成し、それぞれの cardId を出力してください。"
-        : `すべて cardId="${sourceCards[0].item.id}" に紐づけ、異なる観点（語句のすり替え・学年/領域の混同・資質能力の3柱の混同など）で3問作成してください。`,
-      "必ず以下のJSON形式のみで返答してください：",
-      '{"questions":[{"cardId":"...","trapPoint":"例: 語句のすり替え","question":"問題文","options":["選択肢1","選択肢2","選択肢3","選択肢4"],"answerIndex":0,"explanation":"正解の根拠とひっかけの解説"}]}',
-      "注意: optionsは必ず4つ、answerIndexは0〜3の整数で正解位置を分散させ、各問題文と解説は簡潔（解説は100〜140字程度）にしてください。",
-      "",
-      materialText
-    ].join("\n");
-
-    try {
-      const parsed = await callGeminiJson(prompt);
-      const rawQs = Array.isArray(parsed.questions) ? parsed.questions : [];
-      const fallbackCard = sourceCards[0];
-      aiQuizCtx.questions = rawQs.slice(0, 3).map((q, idx) => {
-        const matched = sourceCards.find((m) => m.item.id === q.cardId) || sourceCards[idx] || fallbackCard;
-        const opts = Array.isArray(q.options) ? q.options.slice(0, 4) : [];
-        let ans = Number(q.answerIndex);
-        if (!Number.isInteger(ans) || ans < 0 || ans >= opts.length) ans = 0;
-        return {
-          cardId: matched.item.id,
-          cardTitle: matched.item.title,
-          trapPoint: String(q.trapPoint || ""),
-          question: String(q.question || ""),
-          options: opts,
-          answerIndex: ans,
-          explanation: String(q.explanation || "")
-        };
-      }).filter((q) => q.question && q.options.length === 4);
-      clearInterval(quizElapsedTimer);
-      aiQuizCtx.loading = false;
-      if (aiQuizCtx.questions.length === 0) {
-        aiQuizCtx.error = "問題の形式を解析できませんでした。もう一度お試しください。";
-      }
-    } catch (err) {
-      clearInterval(quizElapsedTimer);
-      aiQuizCtx.loading = false;
-      aiQuizCtx.error = err && err.message ? err.message : "問題生成に失敗しました";
-    }
-    renderAiQuizBody();
-  }
-
-  /* -------------------------------------------------------
-   * オプション3: ✨ AI弱点分析・優先学習コーチ（FSRS-6連動）
-   * ------------------------------------------------------- */
-  function collectFsrsDiagnostics() {
-    const todayStr = getLocalDateString();
-    const subjectStats = [];
-    const candidates = [];
-    let totalDue = 0;
-    let totalOverdue = 0;
-    let totalLeeches = 0;
-
-    getSubjectOrder().forEach((sKey) => {
-      const subj = SUBJECT_DATA[sKey];
-      const st = getSubjectStats(sKey);
-      let due = 0;
-      let overdue = 0;
-      let leeches = 0;
-      let retSum = 0;
-      let retCnt = 0;
-
-      subj.steps.forEach((step) => {
-        step.items.forEach((it) => {
-          const rec = getCardRecord(it.id, sKey, it.title);
-          const lc = getCardLeechBlanks(it.id).length;
-          const isDue = Boolean(rec.nextReviewDate && rec.nextReviewDate <= todayStr);
-          const isOver = Boolean(rec.nextReviewDate && rec.nextReviewDate < todayStr);
-          const prio = getCardExamPriority(it);
-          const ret = rec.nextReviewDate ? estimateCardRetention(rec, todayStr) : null;
-          if (isDue) due++;
-          if (isOver) overdue++;
-          if (lc > 0) leeches++;
-          if (typeof ret === "number" && !isNaN(ret)) {
-            retSum += ret;
-            retCnt++;
-          }
-
-          let urgency = 0;
-          if (isOver) urgency += 50;
-          else if (isDue) urgency += 35;
-          if (lc > 0) urgency += 25 + lc * 5;
-          if (prio === "S" && rec.status !== "mastered") urgency += 22;
-          else if (prio === "A" && rec.status !== "mastered") urgency += 10;
-          if (rec.status === "learning") urgency += 12;
-          if (typeof ret === "number" && ret < 0.85) urgency += 18;
-
-          candidates.push({
-            cardId: it.id,
-            subjectKey: sKey,
-            subjectName: subj.name,
-            stepId: step.id,
-            stepTitle: step.title,
-            title: it.title,
-            status: rec.status,
-            examPriority: prio,
-            isDue,
-            isOverdue: isOver,
-            leechCount: lc,
-            retentionPct: typeof ret === "number" ? Math.round(ret * 100) : null,
-            urgency
-          });
-        });
-      });
-
-      totalDue += due;
-      totalOverdue += overdue;
-      totalLeeches += leeches;
-      subjectStats.push({
-        subject: subj.name,
-        mastered: st.masteredItems,
-        mastered4c: st.mastered4cItems,
-        learning: st.learningItems,
-        total: st.totalItems,
-        due,
-        overdue,
-        leeches,
-        avgRetentionPct: retCnt > 0 ? Math.round((retSum / retCnt) * 100) : null
-      });
-    });
-
-    candidates.sort((a, b) => b.urgency - a.urgency);
-    return {
-      todayStr,
-      totalDue,
-      totalOverdue,
-      totalLeeches,
-      subjectStats,
-      topCandidates: candidates.slice(0, 18)
-    };
-  }
-
-  function jumpToCardAndReview(cardId) {
-    const meta = findCardMetaById(cardId);
-    if (!meta) return;
-    const coachDlg = document.getElementById("aiCoachDialog");
-    if (coachDlg && coachDlg.open) coachDlg.close();
-
-    appState.activeSubject = meta.subjectKey;
-    appState.activeMode = "steps";
-    appState.activeStepId = meta.stepId;
-    appState.showOnlyUnmastered = false;
-    appState.examPriorityFilter = "all";
-    appState.activeTestCardId = cardId;
-    initTestCardBlanks(cardId);
-    saveStateToDB();
-    renderApp();
-
-    setTimeout(() => {
-      const cardEl = document.querySelector(`.study-card[data-item-id="${cardId}"]`);
-      if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-    showToast(`${meta.subjectName}｜${meta.item.title} のテストを開始しました`);
-  }
-
-  function renderCoachKpis(diag) {
-    const row = document.getElementById("aiCoachKpiRow");
-    if (!row) return;
-    row.innerHTML = `
-      <div class="ai-coach-kpi">
-        <div class="ai-coach-kpi-num" style="color:var(--primary);">${diag.totalDue}</div>
-        <div class="ai-coach-kpi-lbl">本日の復習対象</div>
-      </div>
-      <div class="ai-coach-kpi">
-        <div class="ai-coach-kpi-num" style="color:${diag.totalOverdue > 0 ? "var(--danger)" : "var(--text)"};">${diag.totalOverdue}</div>
-        <div class="ai-coach-kpi-lbl">期限超過</div>
-      </div>
-      <div class="ai-coach-kpi">
-        <div class="ai-coach-kpi-num" style="color:${diag.totalLeeches > 0 ? "#b45309" : "var(--text)"};">${diag.totalLeeches}</div>
-        <div class="ai-coach-kpi-lbl">⚠️ 要工夫カード</div>
-      </div>
-    `;
-  }
-
-  function renderCoachResult(result) {
-    const body = document.getElementById("aiCoachBody");
-    if (!body) return;
-    const recs = (result.priorities || []).map((rec, idx) => {
-      const meta = findCardMetaById(rec.cardId);
-      if (!meta) return "";
-      return `
-        <div class="ai-rec-card">
-          <div class="ai-rec-top">
-            <span class="ai-rec-rank">${idx + 1}</span>
-            <span class="source-tag honsoku">${escapeHtml(meta.subjectName)}</span>
-            <span class="ai-rec-title">${escapeHtml(meta.item.title)}</span>
-          </div>
-          <div class="ai-rec-reason">${escapeHtml(rec.reason || "")}</div>
-          ${rec.actionTip ? `<div class="ai-rec-tip">💡 ${escapeHtml(rec.actionTip)}</div>` : ""}
-          <div class="ai-rec-actions">
-            <button type="button" class="set-primary-btn" data-coach-jump="${meta.item.id}" style="flex:0 0 auto;padding:7px 12px;font-size:0.8rem;">▶ このSTEPを復習する</button>
-            <button type="button" class="set-ghost-btn" data-coach-quiz="${meta.item.id}" style="padding:7px 11px;font-size:0.8rem;">✨ AI4択で演習</button>
-          </div>
-        </div>
-      `;
-    }).filter(Boolean).join("");
-
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="ai-coach-headline">${escapeHtml(result.headline || "本日の優先学習プラン")}</div>
-        <div class="ai-coach-overview">${escapeHtml(result.overview || "")}</div>
-        ${recs}
-      </div>
-    `;
-
-    body.querySelectorAll("[data-coach-jump]").forEach((btn) => {
-      btn.addEventListener("click", () => jumpToCardAndReview(btn.getAttribute("data-coach-jump")));
-    });
-    body.querySelectorAll("[data-coach-quiz]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const coachDlg = document.getElementById("aiCoachDialog");
-        if (coachDlg && coachDlg.open) coachDlg.close();
-        startAiQuizGeneration("card", btn.getAttribute("data-coach-quiz"));
-      });
-    });
-  }
-
-  async function runAiCoach(forceRefresh = false) {
-    const dlg = document.getElementById("aiCoachDialog");
-    const body = document.getElementById("aiCoachBody");
-    if (!dlg || !body) return;
-    const diag = collectFsrsDiagnostics();
-    renderCoachKpis(diag);
-    if (!dlg.open) dlg.showModal();
-
-    if (!forceRefresh && lastCoachCache) {
-      renderCoachResult(lastCoachCache);
-      return;
-    }
-
-    body.innerHTML = `<div class="ai-loading-box"><div class="ai-spinner"></div>FSRS-6の記憶データと出題頻度を分析中...</div>`;
-
-    const prompt = [
-      "あなたは小学校教員資格認定試験の学習コーチです。",
-      "以下のFSRS-6分散学習データ（教科別集計と優先候補カード）を分析し、今日最優先で取り組むべきカードを3〜4枚選んで提案してください。",
-      "必ず候補リストに含まれる実在の cardId のみを使用してください。",
-      "以下のJSON形式のみで返答してください：",
-      '{"headline":"1行の診断見出し","overview":"全体の弱点傾向と今日の進め方（2〜3文）","priorities":[{"cardId":"...","reason":"なぜ今優先すべきか（期限超過・要工夫・S頻出などの根拠）","actionTip":"具体的な暗記・確認のコツ（1文）"}]}',
-      "",
-      "【教科別集計】",
-      JSON.stringify(diag.subjectStats),
-      "",
-      "【優先候補カード】",
-      JSON.stringify(diag.topCandidates)
-    ].join("\n");
-
-    try {
-      const parsed = await callGeminiJson(prompt);
-      lastCoachCache = parsed;
-      renderCoachResult(parsed);
-    } catch (err) {
-      body.innerHTML = `<div class="set-status is-err" style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;">${escapeHtml(err && err.message ? err.message : "分析に失敗しました")}</div>`;
-    }
-  }
 
   // イベントバインド
   window.addEventListener("DOMContentLoaded", () => {
@@ -14906,97 +14060,6 @@ function moveSubjectOrder(fromIdx, toIdx) {
         showToast("クラウド同期を解除しました");
       });
     }
-
-    // AI設定イベント
-    document.querySelectorAll("[data-ai-model]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const m = btn.getAttribute("data-ai-model");
-        const inp = document.getElementById("aiModelInput");
-        if (inp) inp.value = m;
-        syncAiModelButtons(m);
-      });
-    });
-
-    const aiModelInput = document.getElementById("aiModelInput");
-    if (aiModelInput) {
-      aiModelInput.addEventListener("input", () => syncAiModelButtons(cleanConfigStr(aiModelInput.value)));
-    }
-
-    const aiSaveBtn = document.getElementById("aiSaveBtn");
-    if (aiSaveBtn) {
-      aiSaveBtn.addEventListener("click", () => {
-        const apiKey = cleanConfigStr(document.getElementById("aiApiKey").value);
-        const model = cleanConfigStr(document.getElementById("aiModelInput").value) || AI_DEFAULT_MODEL;
-        saveAiConfig({ apiKey, model });
-        syncAiModelButtons(model);
-        const st = document.getElementById("aiStatusMsg");
-        if (st) {
-          st.textContent = "AI設定を保存しました";
-          st.className = "set-status is-ok";
-        }
-        showToast("AI設定を保存しました");
-      });
-    }
-
-    const aiTestBtn = document.getElementById("aiTestBtn");
-    if (aiTestBtn) {
-      aiTestBtn.addEventListener("click", async () => {
-        const apiKey = cleanConfigStr(document.getElementById("aiApiKey").value);
-        const model = cleanConfigStr(document.getElementById("aiModelInput").value) || AI_DEFAULT_MODEL;
-        const st = document.getElementById("aiStatusMsg");
-        if (!apiKey) {
-          if (st) { st.textContent = "Gemini API Key を入力してください"; st.className = "set-status is-err"; }
-          return;
-        }
-        saveAiConfig({ apiKey, model });
-        aiTestBtn.disabled = true;
-        if (st) { st.textContent = "接続テスト中..."; st.className = "set-status"; }
-        try {
-          await callGeminiJson('{"ok":true} とだけJSONで返してください。');
-          if (st) { st.textContent = `接続成功（${model}）`; st.className = "set-status is-ok"; }
-        } catch (err) {
-          if (st) { st.textContent = err && err.message ? err.message : "接続に失敗しました"; st.className = "set-status is-err"; }
-        } finally {
-          aiTestBtn.disabled = false;
-        }
-      });
-    }
-
-    // AIモーダル閉じる＆再実行
-    const aiQuizDialog = document.getElementById("aiQuizDialog");
-    const closeAiQuiz = () => { if (aiQuizDialog && aiQuizDialog.open) aiQuizDialog.close(); };
-    document.getElementById("closeAiQuizBtn").addEventListener("click", closeAiQuiz);
-    document.getElementById("closeAiQuizFooterBtn").addEventListener("click", closeAiQuiz);
-    aiQuizDialog.addEventListener("click", (e) => { if (e.target === aiQuizDialog) closeAiQuiz(); });
-    document.getElementById("aiQuizRegenBtn").addEventListener("click", () => {
-      if (aiQuizCtx) startAiQuizGeneration(aiQuizCtx.mode, aiQuizCtx.targetId);
-    });
-
-    const aiCoachDialog = document.getElementById("aiCoachDialog");
-    const closeAiCoach = () => { if (aiCoachDialog && aiCoachDialog.open) aiCoachDialog.close(); };
-    document.getElementById("closeAiCoachBtn").addEventListener("click", closeAiCoach);
-    document.getElementById("closeAiCoachFooterBtn").addEventListener("click", closeAiCoach);
-    aiCoachDialog.addEventListener("click", (e) => { if (e.target === aiCoachDialog) closeAiCoach(); });
-    document.getElementById("aiCoachRefreshBtn").addEventListener("click", () => runAiCoach(true));
-
-    // グローバルクリック委譲（AIボタン）
-    document.addEventListener("click", (e) => {
-      const cardQuizBtn = e.target.closest("[data-ai-quiz-card]");
-      if (cardQuizBtn) {
-        startAiQuizGeneration("card", cardQuizBtn.getAttribute("data-ai-quiz-card"));
-        return;
-      }
-      const subjQuizBtn = e.target.closest("[data-ai-quiz-subj]");
-      if (subjQuizBtn) {
-        startAiQuizGeneration("subject", subjQuizBtn.getAttribute("data-ai-quiz-subj"));
-        return;
-      }
-      const coachBtn = e.target.closest("[data-open-ai-coach]");
-      if (coachBtn) {
-        runAiCoach(false);
-        return;
-      }
-    });
 
     // オンライン復帰・タブ復帰時の自動同期
     window.addEventListener("online", () => {
