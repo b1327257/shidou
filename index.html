@@ -14109,25 +14109,39 @@ function moveSubjectOrder(fromIdx, toIdx) {
     });
   }
 
-  // Gemini API 共通呼び出し
-  async function callGeminiJson(promptText) {
+  // Gemini API 共通呼び出し（35秒タイムアウト付き）
+  async function callGeminiJson(promptText, timeoutMs = 35000) {
     const ai = loadAiConfig();
     if (!ai.apiKey) {
       throw new Error("設定から Gemini API Key を登録してください");
     }
     const model = ai.model || AI_DEFAULT_MODEL;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(ai.apiKey)}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: promptText }] }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: "application/json"
-        }
-      })
-    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 2048,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      if (e && e.name === "AbortError") {
+        throw new Error("AIの応答がタイムアウトしました（35秒）。もう一度お試しいただくか、設定で軽量モデル（gemini-3.5-flash-lite）をお試しください。");
+      }
+      throw e;
+    }
+    clearTimeout(timer);
     if (res.status === 503) {
       throw new Error("現在AIサーバーが混雑しています（503）。少し待つか、軽量モデル（gemini-3.5-flash-lite）をお試しください。");
     }
@@ -14141,7 +14155,14 @@ function moveSubjectOrder(fromIdx, toIdx) {
       : "";
     if (!text) throw new Error("AIから有効な応答が得られませんでした");
     const cleaned = text.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "");
-    return JSON.parse(cleaned);
+    try {
+      return JSON.parse(cleaned);
+    } catch (_) {
+      const s = cleaned.indexOf("{");
+      const e = cleaned.lastIndexOf("}");
+      if (s !== -1 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
+      throw new Error("AIの応答形式を解析できませんでした。もう一度お試しください。");
+    }
   }
 
   // カード検索ヘルパー
@@ -14151,7 +14172,7 @@ function moveSubjectOrder(fromIdx, toIdx) {
       for (const st of subj.steps) {
         for (const it of st.items) {
           if (it.id === cardId) {
-            return { subjectKey: sKey, subjectName: subj.name, stepId: st.id, stepTitle: st.title, item: it };
+            return { subjectKey: sKey, subjectName: subj.name, stepId: st.stepId, stepTitle: st.title, item: it };
           }
         }
       }
@@ -14186,7 +14207,7 @@ function moveSubjectOrder(fromIdx, toIdx) {
       });
     }
     if (item.note) chunks.push(`補足: ${stripBlankMarkup(item.note)}`);
-    return chunks.join("\n").slice(0, 2600);
+    return chunks.join("\n").slice(0, 1800);
   }
 
   // FSRS-6 静かな反映（AIモーダルを閉じずに分散学習を進行させる）
@@ -14254,7 +14275,7 @@ function moveSubjectOrder(fromIdx, toIdx) {
 
     if (aiQuizCtx.loading) {
       if (regenBtn) regenBtn.style.display = "none";
-      bodyEl.innerHTML = `<div class="ai-loading-box"><div class="ai-spinner"></div>指導要領の原文をもとに、本試験レベルのひっかけ4択問題を作成中...</div>`;
+      bodyEl.innerHTML = `<div class="ai-loading-box"><div class="ai-spinner"></div>指導要領の原文をもとに、本試験レベルのひっかけ4択問題を作成中...（<span id="aiQuizElapsedSec">0秒</span>）</div>`;
       return;
     }
     if (aiQuizCtx.error) {
@@ -14401,7 +14422,7 @@ function moveSubjectOrder(fromIdx, toIdx) {
           const leech = getCardLeechBlanks(it.id).length;
           const isDue = Boolean(rec.nextReviewDate && rec.nextReviewDate <= todayStr);
           const score = (isDue ? 50 : 0) + leech * 15 + (rec.status === "learning" ? 20 : rec.status === "unlearned" ? 10 : 0) + Math.random() * 8;
-          allCards.push({ subjectKey: targetId, subjectName: subj.name, stepId: st.id, stepTitle: st.title, item: it, score });
+          allCards.push({ subjectKey: targetId, subjectName: subj.name, stepId: st.stepId, stepTitle: st.title, item: it, score });
         });
       });
       allCards.sort((a, b) => b.score - a.score);
@@ -14412,6 +14433,12 @@ function moveSubjectOrder(fromIdx, toIdx) {
     aiQuizCtx = { mode, targetId, loading: true, error: "", questions: [], index: 0, fsrsLog: [] };
     if (!dlg.open) dlg.showModal();
     renderAiQuizBody();
+    const quizStartTs = Date.now();
+    const quizElapsedTimer = setInterval(() => {
+      if (!aiQuizCtx || !aiQuizCtx.loading) { clearInterval(quizElapsedTimer); return; }
+      const el = document.getElementById("aiQuizElapsedSec");
+      if (el) el.textContent = `${Math.floor((Date.now() - quizStartTs) / 1000)}秒`;
+    }, 1000);
 
     const materialText = sourceCards.map((m, i) => {
       return `【素材${i + 1} / cardId=${m.item.id}】\n教科: ${m.subjectName}\n${extractCardPlainText(m.item)}`;
@@ -14425,7 +14452,7 @@ function moveSubjectOrder(fromIdx, toIdx) {
         : `すべて cardId="${sourceCards[0].item.id}" に紐づけ、異なる観点（語句のすり替え・学年/領域の混同・資質能力の3柱の混同など）で3問作成してください。`,
       "必ず以下のJSON形式のみで返答してください：",
       '{"questions":[{"cardId":"...","trapPoint":"例: 語句のすり替え","question":"問題文","options":["選択肢1","選択肢2","選択肢3","選択肢4"],"answerIndex":0,"explanation":"正解の根拠とひっかけの解説"}]}',
-      "注意: optionsは必ず4つ、answerIndexは0〜3の整数で、正解位置は毎回ランダムに分散させてください。",
+      "注意: optionsは必ず4つ、answerIndexは0〜3の整数で正解位置を分散させ、各問題文と解説は簡潔（解説は100〜140字程度）にしてください。",
       "",
       materialText
     ].join("\n");
@@ -14449,11 +14476,13 @@ function moveSubjectOrder(fromIdx, toIdx) {
           explanation: String(q.explanation || "")
         };
       }).filter((q) => q.question && q.options.length === 4);
+      clearInterval(quizElapsedTimer);
       aiQuizCtx.loading = false;
       if (aiQuizCtx.questions.length === 0) {
         aiQuizCtx.error = "問題の形式を解析できませんでした。もう一度お試しください。";
       }
     } catch (err) {
+      clearInterval(quizElapsedTimer);
       aiQuizCtx.loading = false;
       aiQuizCtx.error = err && err.message ? err.message : "問題生成に失敗しました";
     }
